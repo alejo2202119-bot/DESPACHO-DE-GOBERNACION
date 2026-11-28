@@ -16,28 +16,40 @@
   <div class="login-stack">
     <div class="login-badge">
       <img src="assets/logo-gobernacion-banner.png" alt="">
-      <span>Gobernación del Estado Táchira</span>
+      <span>Despacho Digital</span>
     </div>
     <div class="login-card">
-      <span class="login-kicker">Despacho Digital</span>
-      <h2 id="login-titulo">Acceso al sistema</h2>
+      <img class="login-escudo" src="assets/escudo-tachira.png" alt="Escudo del Estado Táchira">
+      <div class="login-stripe"></div>
+      <h1 class="login-marca">Gobernación del<br><b>Estado Táchira</b></h1>
+      <h2 id="login-titulo">Acceso al Sistema</h2>
       <div class="login-seg" role="tablist" aria-label="Tipo de acceso">
-        <button type="button" role="tab" id="login-tab-despacho" class="on" aria-selected="true">Despacho</button>
-        <button type="button" role="tab" id="login-tab-dep" aria-selected="false">Dependencia</button>
+        <button type="button" role="tab" id="login-tab-despacho" class="on" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Despacho
+        </button>
+        <button type="button" role="tab" id="login-tab-dep" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Dependencia
+        </button>
       </div>
       <p id="login-hint">Escribe tu contraseña para entrar.</p>
       <form id="login-form">
-        <div class="field" id="login-user-campo" hidden>
-          <label for="login-user">Correo de la dependencia</label>
-          <input type="email" id="login-user" autocomplete="username" placeholder="correo@ejemplo.com">
+        <div class="field icon-field" id="login-user-campo" hidden>
+          <svg class="field-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6 12 13 2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+          <input type="email" id="login-user" autocomplete="username" placeholder="Correo Electrónico">
         </div>
-        <div class="field">
-          <label>Contraseña</label>
-          <div class="pw-wrap"><input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••" required autofocus><button type="button" class="pw-ojo" data-pw-ver="login-pass" aria-label="Mostrar u ocultar la contraseña">Ver</button></div>
+        <div class="field icon-field">
+          <div class="pw-wrap">
+            <svg class="field-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="password" id="login-pass" autocomplete="current-password" placeholder="Contraseña" required autofocus>
+            <button type="button" class="pw-ojo" data-pw-ver="login-pass" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
         </div>
         <div class="login-error" id="login-error" style="display:none;">Contraseña incorrecta.</div>
-        <button type="submit" class="login-submit">Ingresar</button>
+        <button type="submit" class="login-submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>Ingresar</button>
       </form>
+      <p class="login-foot-links"><span>¿Olvidó su contraseña?</span><span class="sep">|</span><span>Soporte Técnico</span></p>
     </div>
     <p class="login-foot">Sistema Integral de Gestión · Conexión segura y datos sincronizados en tiempo real</p>
   </div>

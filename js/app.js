@@ -1936,7 +1936,15 @@ document.addEventListener('click', async (e) => {
     const ids = ver.dataset.pwVer.split(' ');
     const mostrar = document.getElementById(ids[0]).type === 'password';
     ids.forEach(id => { document.getElementById(id).type = mostrar ? 'text' : 'password'; });
-    ver.textContent = mostrar ? 'Ocultar' : 'Ver';
+    const icono = ver.querySelector('svg');
+    if(icono){
+      icono.innerHTML = mostrar
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-7-11-7a18.45 18.45 0 0 1 4.22-5.19M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>';
+      ver.setAttribute('aria-label', mostrar ? 'Ocultar la contraseña' : 'Mostrar la contraseña');
+    } else {
+      ver.textContent = mostrar ? 'Ocultar' : 'Ver';
+    }
     return;
   }
   if(!e.target.closest('#view-organigrama')) return;
