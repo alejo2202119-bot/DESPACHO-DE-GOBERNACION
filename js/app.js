@@ -2379,6 +2379,7 @@ function abrirFormAgenda(id){
   const selU = document.getElementById('ag-unidad');
   selU.value = a ? a.unidadId : (modoUnidad ? modoUnidad.unidadId : (agendaUnidadSel || ''));
   selU.disabled = !!modoUnidad;       // una dependencia solo carga actividades de ella misma
+  document.getElementById('ag-unidad-campo').hidden = !!modoUnidad;  // ya es su propia dependencia, no hace falta mostrarlo
   document.getElementById('ag-fecha').value = a ? a.fecha : agendaFechaSel;
   document.getElementById('ag-inicio').value = a ? (a.horaInicio || '') : '';
   document.getElementById('ag-fin').value = a ? (a.horaFin || '') : '';

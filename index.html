@@ -321,22 +321,18 @@
         <div class="sheet-head"><h3 id="ag-form-titulo">Nueva actividad</h3><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
         <div class="sheet-body">
           <form id="form-agenda" novalidate>
+            <p class="sheet-ayuda">Solo son obligatorios la fecha, la hora de inicio y qué se hará. Todo lo demás es opcional.</p>
             <div class="form-grid tres">
-              <div class="field full"><label for="ag-unidad">Dependencia que la realiza</label><select id="ag-unidad" required></select></div>
-              <div class="field"><label for="ag-fecha">Fecha</label><input type="date" id="ag-fecha" required></div>
-              <div class="field"><label for="ag-inicio">Hora de inicio</label><input type="time" id="ag-inicio" required></div>
+              <div class="field full" id="ag-unidad-campo"><label for="ag-unidad">Dependencia que la realiza</label><select id="ag-unidad" required></select></div>
+              <div class="field"><label for="ag-fecha">Fecha <span class="req">*</span></label><input type="date" id="ag-fecha" required></div>
+              <div class="field"><label for="ag-inicio">Hora de inicio <span class="req">*</span></label><input type="time" id="ag-inicio" required></div>
               <div class="field"><label for="ag-fin">Hora de fin (opcional)</label><input type="time" id="ag-fin"></div>
-              <div class="field full"><label for="ag-actividad">¿Qué se hará?</label><input type="text" id="ag-actividad" placeholder="Ej. Jornada de atención social en La Ermita" autocomplete="off"></div>
-              <div class="field"><label for="ag-tipo">Tipo de actividad</label><select id="ag-tipo"><option value="">—</option><option value="circunstancial">Circunstancial</option><option value="administrativa">Administrativa</option><option value="transformacion">Gran transformación</option></select></div>
+              <div class="field full"><label for="ag-actividad">¿Qué se hará? <span class="req">*</span></label><input type="text" id="ag-actividad" placeholder="Ej. Jornada de atención social en La Ermita" autocomplete="off"></div>
               <div class="field"><label for="ag-prioridad">Prioridad</label><select id="ag-prioridad"><option value="media">Media</option><option value="alta">Alta</option><option value="baja">Baja</option></select></div>
-              <div class="field"></div>
-              <div class="field" style="grid-column:span 2;"><label for="ag-contacto">Contacto en el sitio (opcional)</label><input type="text" id="ag-contacto" placeholder="Nombre de quien recibe" autocomplete="off"></div>
-              <div class="field"><label for="ag-contacto-tel">Teléfono del contacto</label><input type="tel" id="ag-contacto-tel" placeholder="0414-1234567" autocomplete="off"></div>
-              <div class="field full"><label for="ag-requer">Lo que requiere la actividad (opcional)</label><textarea id="ag-requer" rows="2" placeholder="Ej. sonido, sillas, seguridad, transporte, vestimenta…"></textarea></div>
             </div>
             <div class="ag-dia-aviso" id="ag-dia-aviso" role="status" hidden></div>
             <div class="ag-dias-libres" id="ag-dias-libres" hidden></div>
-            <div class="sheet-sub">Dónde es</div>
+            <div class="sheet-sub">Dónde es <small>(opcional)</small></div>
             <div class="form-grid">
               <div class="field full"><label for="ag-ubicacion">Lugar (cómo se llama)</label><input type="text" id="ag-ubicacion" placeholder="Ej. Plaza Bolívar, La Ermita, San Cristóbal" autocomplete="off"></div>
               <div class="field full ag-buscador">
@@ -350,6 +346,15 @@
               <span id="ag-mapa-estado" class="ag-mapa-estado"></span>
               <span class="ag-mapa-botones"><button type="button" class="btn small" id="ag-mapa-expandir">Agrandar mapa</button><button type="button" class="btn small" id="ag-mapa-quitar">Quitar punto</button></span>
             </div>
+            <details class="form-mas">
+              <summary>+ Más detalles (opcional)</summary>
+              <div class="form-grid tres">
+                <div class="field"><label for="ag-tipo">Tipo de actividad</label><select id="ag-tipo"><option value="">—</option><option value="circunstancial">Circunstancial</option><option value="administrativa">Administrativa</option><option value="transformacion">Gran transformación</option></select></div>
+                <div class="field" style="grid-column:span 2;"><label for="ag-contacto">Contacto en el sitio</label><input type="text" id="ag-contacto" placeholder="Nombre de quien recibe" autocomplete="off"></div>
+                <div class="field"><label for="ag-contacto-tel">Teléfono del contacto</label><input type="tel" id="ag-contacto-tel" placeholder="0414-1234567" autocomplete="off"></div>
+                <div class="field full"><label for="ag-requer">Lo que requiere la actividad</label><textarea id="ag-requer" rows="2" placeholder="Ej. sonido, sillas, seguridad, transporte, vestimenta…"></textarea></div>
+              </div>
+            </details>
             <div class="ag-error" id="ag-error" role="alert"></div>
             <div class="form-actions">
               <button type="button" class="btn" data-sheet-cerrar>Cancelar</button>

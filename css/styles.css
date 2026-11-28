@@ -823,6 +823,11 @@
   .sheet-body{padding:14px 18px 18px;}
   .sheet-ayuda{font-size:12.5px;color:var(--slate);margin:0 0 12px;}
   .sheet-sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--slate);margin:16px 0 10px;border-top:1px solid var(--line-soft);padding-top:12px;}
+  .sheet-sub small{text-transform:none;font-weight:400;letter-spacing:0;font-size:11px;}
+  .form-mas{margin:14px 0 4px;background:var(--surface-alt);border:1px solid var(--line);border-radius:10px;padding:2px 14px;}
+  .form-mas summary{cursor:pointer;font-weight:600;color:var(--navy);padding:10px 0;font-size:12.5px;}
+  .form-mas[open] summary{margin-bottom:2px;}
+  .form-mas .form-grid{margin-bottom:12px;}
   body.sheet-open{overflow:hidden;}
   .sheet .agenda-dia-lista{margin-top:0;}
 
