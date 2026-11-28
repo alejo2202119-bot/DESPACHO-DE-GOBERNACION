@@ -492,10 +492,10 @@
     display:flex;align-items:center;justify-content:center;padding:24px;
     overflow-y:auto;overflow-x:hidden;
     background:
-      radial-gradient(900px 620px at 10% -8%, rgba(255,199,44,0.22), transparent 60%),
-      radial-gradient(820px 680px at 106% 18%, rgba(30,136,229,0.20), transparent 58%),
-      radial-gradient(760px 560px at 50% 122%, rgba(208,17,43,0.16), transparent 58%),
-      linear-gradient(165deg, #0C1C38 0%, #060E1E 100%);
+      radial-gradient(900px 620px at 10% -8%, rgba(255,199,44,0.16), transparent 60%),
+      radial-gradient(900px 700px at 102% 12%, rgba(23,83,214,0.46), transparent 60%),
+      radial-gradient(820px 640px at 50% 118%, rgba(11,44,104,0.55), transparent 58%),
+      linear-gradient(165deg, #12275E 0%, #060E1E 100%);
   }
   .login-grid{
     position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -519,10 +519,10 @@
     position:relative;
     background:rgba(255,255,255,0.05);
     backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-    border:1px solid rgba(255,255,255,0.1);
+    border:1px solid rgba(96,146,235,0.22);
     border-radius:22px;
     padding:34px 30px 28px;
-    box-shadow:0 30px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+    box-shadow:0 30px 70px rgba(2,10,30,0.55), 0 0 0 1px rgba(23,83,214,0.12), inset 0 1px 0 rgba(255,255,255,0.08);
   }
   .login-card::before{
     content:'';position:absolute;top:0;left:22px;right:22px;height:1px;
@@ -540,15 +540,25 @@
   .login-card .field{text-align:left;margin-bottom:15px;}
   .login-card .field label{color:rgba(255,255,255,0.55);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
   .login-card .field input{
-    background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.14);color:#fff;
+    background:rgba(23,83,214,0.08);border:1px solid rgba(110,156,235,0.28);color:#fff;
     border-radius:10px;padding:11px 13px;font-size:14px;
     transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
   }
   .login-card .field input::placeholder{color:rgba(255,255,255,0.28);}
+  .login-card .field input:hover{border-color:rgba(110,156,235,0.42);}
   .login-card .field input:focus{
     outline:none;border-color:var(--gold);background:rgba(255,255,255,0.075);
     box-shadow:0 0 0 3px rgba(255,199,44,0.16);
   }
+  .login-card .pw-wrap input{
+    letter-spacing:.06em;
+  }
+  .login-card .pw-ojo{
+    background:rgba(23,83,214,0.22);color:rgba(255,255,255,0.92);
+    border:1px solid rgba(110,156,235,0.3);
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .login-card .pw-ojo:hover{background:rgba(23,83,214,0.34);border-color:rgba(110,156,235,0.48);}
   .login-error{color:#ff9c9c;font-size:12px;margin:-6px 0 12px;text-align:left;}
   .login-submit{
     display:block;width:100%;padding:12.5px;margin-top:4px;border:none;border-radius:10px;
@@ -1247,7 +1257,7 @@
   @media (max-width:760px){.reg-fila{grid-template-columns:1fr auto;}.reg-hora{display:none;}.hub-tile.hero{flex-wrap:wrap;}}
 
   /* ============ ACCESO: Despacho | Dependencia ============ */
-  .login-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:4px;margin:0 0 14px;}
+  .login-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(23,83,214,.1);border:1px solid rgba(110,156,235,.22);border-radius:12px;padding:4px;margin:0 0 14px;}
   .login-seg button{border:none;background:none;color:rgba(255,255,255,.65);font:inherit;font-weight:700;font-size:13px;padding:9px;border-radius:9px;cursor:pointer;transition:background .2s, color .2s, box-shadow .2s;}
   .login-seg button.on{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#231700;box-shadow:0 6px 16px rgba(255,199,44,.3);}
   .login-seg button:focus-visible{outline:3px solid rgba(255,199,44,.6);outline-offset:2px;}
