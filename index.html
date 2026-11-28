@@ -361,10 +361,34 @@
             <details class="form-mas">
               <summary>+ Más detalles (opcional)</summary>
               <div class="form-grid tres">
-                <div class="field"><label for="ag-tipo">Tipo de actividad</label><select id="ag-tipo"><option value="">—</option><option value="circunstancial">Circunstancial</option><option value="administrativa">Administrativa</option><option value="transformacion">Gran transformación</option></select></div>
+                <div class="field full">
+                  <label>Tipo de actividad (puedes marcar varios)</label>
+                  <div class="chk-grupo" id="ag-tipo-grupo">
+                    <label class="chk-chip"><input type="checkbox" value="circunstancial"> Circunstancial</label>
+                    <label class="chk-chip"><input type="checkbox" value="administrativa"> Administrativa</label>
+                    <label class="chk-chip"><input type="checkbox" value="transformacion"> Gran transformación</label>
+                  </div>
+                </div>
                 <div class="field" style="grid-column:span 2;"><label for="ag-contacto">Contacto en el sitio</label><input type="text" id="ag-contacto" placeholder="Nombre de quien recibe" autocomplete="off"></div>
                 <div class="field"><label for="ag-contacto-tel">Teléfono del contacto</label><input type="tel" id="ag-contacto-tel" placeholder="0414-1234567" autocomplete="off"></div>
                 <div class="field full"><label for="ag-requer">Lo que requiere la actividad</label><textarea id="ag-requer" rows="2" placeholder="Ej. sonido, sillas, seguridad, transporte, vestimenta…"></textarea></div>
+              </div>
+            </details>
+            <details class="form-mas">
+              <summary>+ Preparativos del evento (opcional)</summary>
+              <p class="sheet-ayuda">Cada cosa en su propio campo, para que no se pierda ni se mezcle con las demás.</p>
+              <div class="form-grid" id="ag-prep-grupo">
+                <div class="field full"><label for="prep-invitados">Invitados especiales</label><input type="text" id="prep-invitados" data-prep="invitados" autocomplete="off"></div>
+                <div class="field"><label for="prep-croquisInterno">Croquis del lugar (interno)</label><input type="text" id="prep-croquisInterno" data-prep="croquisInterno" autocomplete="off"></div>
+                <div class="field"><label for="prep-croquisExterno">Croquis del lugar (externo)</label><input type="text" id="prep-croquisExterno" data-prep="croquisExterno" autocomplete="off"></div>
+                <div class="field"><label for="prep-croquisPresidium">Croquis del presidium</label><input type="text" id="prep-croquisPresidium" data-prep="croquisPresidium" autocomplete="off"></div>
+                <div class="field"><label for="prep-croquisSeguridad">Croquis de seguridad del evento</label><input type="text" id="prep-croquisSeguridad" data-prep="croquisSeguridad" autocomplete="off"></div>
+                <div class="field full"><label for="prep-discurso">Ideas para el discurso</label><textarea id="prep-discurso" data-prep="discurso" rows="2"></textarea></div>
+                <div class="field full"><label for="prep-audiencia">Análisis de la audiencia</label><textarea id="prep-audiencia" data-prep="audiencia" rows="2"></textarea></div>
+                <div class="field"><label for="prep-vocativos">Vocativos</label><input type="text" id="prep-vocativos" data-prep="vocativos" autocomplete="off"></div>
+                <div class="field"><label for="prep-convocatoria">Lista de convocatoria</label><input type="text" id="prep-convocatoria" data-prep="convocatoria" autocomplete="off"></div>
+                <div class="field"><label for="prep-redes">Redes sociales</label><input type="text" id="prep-redes" data-prep="redes" autocomplete="off"></div>
+                <div class="field"><label for="prep-prensa">Nota de prensa</label><input type="text" id="prep-prensa" data-prep="prensa" autocomplete="off"></div>
               </div>
             </details>
             <div class="ag-error" id="ag-error" role="alert"></div>

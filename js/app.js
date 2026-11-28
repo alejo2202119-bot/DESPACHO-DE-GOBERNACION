@@ -1263,7 +1263,7 @@ function orgNodoHtml(n, clases){
   if(clases) cls.push(clases);
   if(orgSeleccion === n.id) cls.push('sel');
   if(orgFiltro) cls.push(orgCoincide(n) ? 'hit' : 'dim');
-  return '<button type="button" class="' + cls.join(' ') + '" data-org="' + escapeHtml(n.id) + '" title="' + escapeHtml(n.nombre).replace(/"/g,'&quot;') + '">' +
+  return '<button type="button" class="' + cls.join(' ') + '" data-org="' + escapeHtml(n.id) + '" title="' + escapeHtml(n.nombre).replace(/"/g,'&quot;') + '" style="border-top:3px solid ' + colorUnidad(n.id) + '">' +
     '<span class="org-node-tipo">' + escapeHtml(n.tipo) + '</span>' +
     '<span class="org-node-nombre">' + escapeHtml(n.corto || n.nombre) + '</span></button>';
 }
@@ -1654,6 +1654,13 @@ document.getElementById('org-buscar').addEventListener('input', (e) => {
    - El permiso lo da la lista "usuarios" (correo → dependencia) y lo exigen las reglas de Firestore, no solo la pantalla. */
 const ADMIN_EMAIL = 'despacho@1.com';
 const TIPOS_ACTIVIDAD = {circunstancial:'Circunstancial', administrativa:'Administrativa', transformacion:'Gran transformación'};
+// Preparativos del evento: un campo por cada cosa, para que la dependencia la cargue
+// una por una sin que se le mezcle o se le pierda entre las demás.
+const PREP_CAMPOS = {
+  invitados:'Invitados especiales', croquisInterno:'Croquis del lugar (interno)', croquisExterno:'Croquis del lugar (externo)',
+  croquisPresidium:'Croquis del presidium', croquisSeguridad:'Croquis de seguridad del evento', discurso:'Ideas para el discurso',
+  audiencia:'Análisis de la audiencia', vocativos:'Vocativos', convocatoria:'Lista de convocatoria', redes:'Redes sociales', prensa:'Nota de prensa'
+};
 let modoUnidad = null;          // {email, unidadId, nombre} cuando entra una dependencia
 let agendaCol = null;           // colección "agenda" de Firestore (null = guardado solo local)
 let unsubAgenda = null;
@@ -1693,7 +1700,7 @@ function suscribirAgenda(unidadId){
         const e = asistenciaDe(a);
         decisionPrev[a.id] = e.estado;
         if(anterior && anterior[a.id] !== undefined && anterior[a.id] !== e.estado && e.estado !== 'pendiente'){
-          showToast((e.estado === 'si' ? 'El Gobernador asistirá a «' : 'El Gobernador no asistirá a «') + a.actividad + '»' + (e.nota ? ': ' + e.nota : ''), 7000);
+          showToast((e.estado === 'si' ? 'El Gobernador asistirá a «' + a.actividad + '»' : 'El Gobernador delega' + (e.delegado ? ' en ' + e.delegado : '') + ' «' + a.actividad + '»') + (e.nota ? ': ' + e.nota : ''), 7000);
         }
       });
     }
@@ -2183,6 +2190,24 @@ function agUnidadCorto(id){
   const n = _agUnidades.get(id);
   return n ? (n.corto || n.nombre) : nombreUnidad(id);
 }
+// Un color estable por dependencia: toda actividad u organigrama de la misma unidad
+// se identifica siempre con el mismo color, sin tener que mantener una lista a mano.
+const _colorUnidadCache = new Map();
+function colorUnidad(id){
+  if(!id) return '#9AA5B8';
+  if(_colorUnidadCache.has(id)) return _colorUnidadCache.get(id);
+  if(!_agUnidades){
+    _agUnidades = new Map();
+    orgNodosTodos().forEach(n => { _agUnidades.set(n.id, n); if(n.dep) _agUnidades.set(n.dep, n); });
+  }
+  const nodo = _agUnidades.get(id);
+  const clave = nodo ? nodo.id : String(id);
+  let hash = 0;
+  for(let i = 0; i < clave.length; i++) hash = (hash * 31 + clave.charCodeAt(i)) >>> 0;
+  const color = 'hsl(' + (hash % 360) + ', 62%, 42%)';
+  _colorUnidadCache.set(id, color);
+  return color;
+}
 function agFecha(){ const p = agendaFechaSel.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
 function agFiltradas(){ return AGENDAS.filter(a => !agendaUnidadSel || a.unidadId === agendaUnidadSel); }
 function agOrden(a, b){
@@ -2200,7 +2225,7 @@ function agPorFecha(){
   return m;
 }
 function agRango(a){ return a.horaInicio ? (a.horaInicio + (a.horaFin ? ' – ' + a.horaFin : '')) : 'Todo el día'; }
-function agTitulo(a){ const d = asistenciaDe(a); return agRango(a) + ' · ' + agUnidadCorto(a.unidadId) + ' · ' + a.actividad + (d.estado === 'si' ? ' · El Gobernador asistirá' : d.estado === 'no' ? ' · El Gobernador no asistirá' : ''); }
+function agTitulo(a){ const d = asistenciaDe(a); return agRango(a) + ' · ' + agUnidadCorto(a.unidadId) + ' · ' + a.actividad + (d.estado === 'si' ? ' · El Gobernador asistirá' : d.estado === 'no' ? ' · Delega' + (d.delegado ? ' en ' + d.delegado : '') : ''); }
 
 function renderAgenda(){
   _agUnidades = null;
@@ -2228,6 +2253,7 @@ function renderAgenda(){
 
 function agChip(a){
   return '<span class="ag-chip ' + (a.estado === 'realizada' ? 'hecha ' : '') + (a.prioridad || 'media') + marcaDec(a) + '" title="' + aAttr(agTitulo(a)) + '">' +
+    '<i class="ag-dot" style="background:' + colorUnidad(a.unidadId) + '"></i>' +
     (a.horaInicio ? '<b>' + a.horaInicio + '</b> ' : '') + '<i>' + escapeHtml(agUnidadCorto(a.unidadId)) + '</i> ' + escapeHtml(a.actividad) + '</span>';
 }
 
@@ -2294,7 +2320,7 @@ function renderAgSemana(){
   }).join('') + '</div>';
   if(hayTodoDia){
     html += '<div class="ag-sem-todo"><div class="ag-gut">Sin hora</div>' + dias.map(d =>
-      '<div class="ag-sem-todo-col" data-fecha="' + d + '">' + (porDia[d] || []).filter(a => hm(a.horaInicio) === null).map(a => '<button type="button" class="ag-chip ' + (a.estado === 'realizada' ? 'hecha ' : '') + (a.prioridad || 'media') + marcaDec(a) + '" data-fecha="' + d + '" title="' + aAttr(agTitulo(a)) + '"><i>' + escapeHtml(agUnidadCorto(a.unidadId)) + '</i> ' + escapeHtml(a.actividad) + '</button>').join('') + '</div>').join('') + '</div>';
+      '<div class="ag-sem-todo-col" data-fecha="' + d + '">' + (porDia[d] || []).filter(a => hm(a.horaInicio) === null).map(a => '<button type="button" class="ag-chip ' + (a.estado === 'realizada' ? 'hecha ' : '') + (a.prioridad || 'media') + marcaDec(a) + '" data-fecha="' + d + '" title="' + aAttr(agTitulo(a)) + '"><i class="ag-dot" style="background:' + colorUnidad(a.unidadId) + '"></i><i>' + escapeHtml(agUnidadCorto(a.unidadId)) + '</i> ' + escapeHtml(a.actividad) + '</button>').join('') + '</div>').join('') + '</div>';
   }
   html += '<div class="ag-sem-cuerpo" id="ag-sem-cuerpo"><div class="ag-sem-rejilla" style="height:' + alto + 'px;--rowh:' + rowH + 'px">' +
     '<div class="ag-horas">' + Array.from({length: hasta - desde}, (_, k) => '<span style="top:' + (k * rowH) + 'px">' + String(desde + k).padStart(2, '0') + ':00</span>').join('') + '</div>' +
@@ -2317,7 +2343,7 @@ function renderAgSemana(){
       return '<div class="ag-col' + (d === hoy ? ' hoy' : '') + (diaCerrado(d) ? ' cerrado' : '') + '" data-fecha="' + d + '">' + evs.map(ev => {
         const top = (ev.s - desde * 60) / 60 * rowH;
         const h = Math.max(22, (ev.e - ev.s) / 60 * rowH - 2);
-        return '<button type="button" class="ag-ev ' + (ev.a.estado === 'realizada' ? 'hecha ' : '') + (ev.a.prioridad || 'media') + marcaDec(ev.a) + '" data-fecha="' + d + '" title="' + aAttr(agTitulo(ev.a)) + '" style="top:' + top + 'px;height:' + h + 'px;left:' + (ev.lane / ev.n * 100) + '%;width:' + (100 / ev.n) + '%"><b>' + agRango(ev.a) + '</b><i>' + escapeHtml(agUnidadCorto(ev.a.unidadId)) + '</i><span>' + escapeHtml(ev.a.actividad) + '</span></button>';
+        return '<button type="button" class="ag-ev ' + (ev.a.estado === 'realizada' ? 'hecha ' : '') + (ev.a.prioridad || 'media') + marcaDec(ev.a) + '" data-fecha="' + d + '" title="' + aAttr(agTitulo(ev.a)) + '" style="top:' + top + 'px;height:' + h + 'px;left:' + (ev.lane / ev.n * 100) + '%;width:' + (100 / ev.n) + '%"><b><i class="ag-dot" style="background:' + colorUnidad(ev.a.unidadId) + '"></i>' + agRango(ev.a) + '</b><i>' + escapeHtml(agUnidadCorto(ev.a.unidadId)) + '</i><span>' + escapeHtml(ev.a.actividad) + '</span></button>';
       }).join('') + (d === hoy ? lineaAhora(desde, hasta, rowH) : '') + '</div>';
     }).join('') + '</div></div>';
   cont.innerHTML = html;
@@ -2353,17 +2379,19 @@ function renderAgDia(){
       const rep = reprogramandoId === a.id;
       let h = '<article class="ag-item ' + pr + (a.estado === 'realizada' ? ' hecha' : '') + '">' +
         '<div class="ag-hora">' + (a.horaInicio ? '<b>' + a.horaInicio + '</b>' + (a.horaFin ? '<small>' + a.horaFin + '</small>' : '') : '<small>Todo el día</small>') + '</div>' +
-        '<div class="ag-info"><div class="ag-unidad">' + escapeHtml(nombreUnidad(a.unidadId)) + ' <span class="badge prio-' + pr + '">' + PRIORIDAD_LABEL[pr] + '</span></div>' +
+        '<div class="ag-info"><div class="ag-unidad"><i class="ag-dot" style="background:' + colorUnidad(a.unidadId) + '"></i>' + escapeHtml(nombreUnidad(a.unidadId)) + ' <span class="badge prio-' + pr + '">' + PRIORIDAD_LABEL[pr] + '</span></div>' +
         '<div class="ag-texto">' + escapeHtml(a.actividad) + '</div>';
       const lugar = a.ubicacion || (a.geo && a.geo.direccion) || '';
       if(lugar) h += '<div class="ag-ubic">📍 <button type="button" class="link-ubic" onclick="abrirRuta(' + a.id + ')" title="Toca para ver cómo llegar">' + escapeHtml(lugar) + '</button>' + (a.geo ? ' <span class="ag-geo">· ruta en el mapa</span>' : '') + '</div>';
       const tags = [];
-      if(a.tipo) tags.push('<span class="ag-tag">' + escapeHtml(TIPOS_ACTIVIDAD[a.tipo] || a.tipo) + '</span>');
+      (Array.isArray(a.tipo) ? a.tipo : (a.tipo ? [a.tipo] : [])).forEach(t => tags.push('<span class="ag-tag">' + escapeHtml(TIPOS_ACTIVIDAD[t] || t) + '</span>'));
       if(a.origen === 'dependencia') tags.push('<span class="ag-tag dep">Cargada por la dependencia</span>');
       if(tags.length) h += '<div class="ag-tags">' + tags.join('') + '</div>';
       h += decisionHtml(a);
       if(a.contacto || a.contactoTel) h += '<div class="ag-det"><b>Contacto en el sitio:</b> ' + escapeHtml([a.contacto, a.contactoTel].filter(Boolean).join(' · ')) + '</div>';
       if(a.requerimientos) h += '<div class="ag-det"><b>Lo que requiere:</b> ' + escapeHtml(a.requerimientos) + '</div>';
+      if(a.preparativos && Object.keys(a.preparativos).length) h += '<div class="ag-prep"><b>Preparativos del evento</b><dl>' +
+        Object.keys(PREP_CAMPOS).filter(k => a.preparativos[k]).map(k => '<dt>' + escapeHtml(PREP_CAMPOS[k]) + '</dt><dd>' + escapeHtml(a.preparativos[k]) + '</dd>').join('') + '</dl></div>';
       if(a.historial && a.historial.length) h += '<div class="adi-historial">' + a.historial.map(x => '• ' + escapeHtml(x.accion)).join('<br>') + '</div>';
       h += '<div class="adi-acciones">' +
         '<button type="button" class="btn small" onclick="toggleAgendaEstado(' + a.id + ')">' + (a.estado === 'realizada' ? 'Marcar pendiente' : 'Marcar realizada') + '</button>' +
@@ -2392,12 +2420,15 @@ function abrirFormAgenda(id){
   document.getElementById('ag-inicio').value = a ? (a.horaInicio || '') : '';
   document.getElementById('ag-fin').value = a ? (a.horaFin || '') : '';
   document.getElementById('ag-actividad').value = a ? a.actividad : '';
-  document.getElementById('ag-tipo').value = a ? (a.tipo || '') : '';
+  const tiposSel = a ? (Array.isArray(a.tipo) ? a.tipo : (a.tipo ? [a.tipo] : [])) : [];
+  document.querySelectorAll('#ag-tipo-grupo input[type="checkbox"]').forEach(cb => { cb.checked = tiposSel.includes(cb.value); });
   document.getElementById('ag-prioridad').value = a ? (a.prioridad || 'media') : 'media';
   document.getElementById('ag-ubicacion').value = a ? (a.ubicacion || '') : '';
   document.getElementById('ag-contacto').value = a ? (a.contacto || '') : '';
   document.getElementById('ag-contacto-tel').value = a ? (a.contactoTel || '') : '';
   document.getElementById('ag-requer').value = a ? (a.requerimientos || '') : '';
+  const prep = (a && a.preparativos) || {};
+  document.querySelectorAll('#ag-prep-grupo [data-prep]').forEach(el => { el.value = prep[el.dataset.prep] || ''; });
   document.getElementById('ag-buscar-dir').value = '';
   document.getElementById('ag-resultados').innerHTML = '';
   document.getElementById('ag-mapa').classList.remove('grande');
@@ -2441,10 +2472,14 @@ document.getElementById('form-agenda').addEventListener('submit', async (e) => {
   if(geoActual && !(geoActual.lat > 0.5 && geoActual.lat < 12.6 && geoActual.lng > -73.5 && geoActual.lng < -59.5)) return err('El punto marcado en el mapa no está en Venezuela. Márcalo otra vez.');
 
   const ubic = document.getElementById('ag-ubicacion').value.trim();
+  const tiposElegidos = Array.from(document.querySelectorAll('#ag-tipo-grupo input[type="checkbox"]:checked')).map(cb => cb.value);
+  const preparativos = {};
+  document.querySelectorAll('#ag-prep-grupo [data-prep]').forEach(el => { const v = el.value.trim(); if(v) preparativos[el.dataset.prep] = v; });
   const datos = {unidadId, fecha, horaInicio:inicio, horaFin:fin || '', actividad,
-    tipo:document.getElementById('ag-tipo').value, prioridad:document.getElementById('ag-prioridad').value, ubicacion:ubic,
+    tipo:tiposElegidos, prioridad:document.getElementById('ag-prioridad').value, ubicacion:ubic,
     geo:geoActual ? {lat:geoActual.lat, lng:geoActual.lng, direccion:geoActual.direccion || ubic} : null,
-    contacto:document.getElementById('ag-contacto').value.trim(), contactoTel:tel, requerimientos:document.getElementById('ag-requer').value.trim()};
+    contacto:document.getElementById('ag-contacto').value.trim(), contactoTel:tel, requerimientos:document.getElementById('ag-requer').value.trim(),
+    preparativos};
   let guardar;
   if(agendaEditId){
     const a = AGENDAS.find(x => x.id === agendaEditId);
@@ -3585,9 +3620,9 @@ let unsubBloqueos = null;
 let decisionPrev = null;
 
 function asistenciaDe(a){
-  if(!a.asistencia) return {estado:'pendiente', nota:'', cambio:false};
-  if(a.asistenciaRef !== (a.fecha + '|' + (a.horaInicio || ''))) return {estado:'pendiente', nota:'', cambio:true};
-  return {estado:a.asistencia, nota:a.asistenciaNota || '', cambio:false};
+  if(!a.asistencia) return {estado:'pendiente', nota:'', delegado:'', cambio:false};
+  if(a.asistenciaRef !== (a.fecha + '|' + (a.horaInicio || ''))) return {estado:'pendiente', nota:'', delegado:'', cambio:true};
+  return {estado:a.asistencia, nota:a.asistenciaNota || '', delegado:a.delegadoNombre || '', cambio:false};
 }
 function marcaDec(a){ const e = asistenciaDe(a).estado; return e === 'si' ? ' dec-si' : e === 'no' ? ' dec-no' : ''; }
 function diaCerrado(f){ return BLOQUEOS[f] || null; }
@@ -3625,30 +3660,40 @@ async function quitarBloqueo(f){
 }
 
 /* ---- asistencia del Gobernador ---- */
+// A quién puede delegar el Gobernador: los responsables ya registrados en el organigrama.
+function listaResponsables(){
+  return getAllOrganismos().map(o => (o.responsable || '').trim())
+    .filter(r => r && r !== 'Por definir' && r !== '—' && r !== 'Sin asignar')
+    .filter((v, i, arr) => arr.indexOf(v) === i)
+    .sort((a, b) => a.localeCompare(b, 'es'));
+}
 async function decidirAsistencia(id, valor){
   if(modoUnidad) return;
   const a = AGENDAS.find(x => x.id === id);
   if(!a) return;
   if(valor === null){
-    ['asistencia','asistenciaNota','asistenciaFecha','asistenciaRef','asistenciaPor'].forEach(k => { delete a[k]; });
+    ['asistencia','asistenciaNota','asistenciaFecha','asistenciaRef','asistenciaPor','delegadoNombre'].forEach(k => { delete a[k]; });
     if(!Array.isArray(a.historial)) a.historial = [];
     a.historial.push({fecha:ahoraISO(), accion:'Se quitó la decisión de asistencia del Gobernador'});
   } else {
     _agUnidades = null;
-    const v = await abrirFormModal(valor === 'si' ? 'El Gobernador asistirá' : 'El Gobernador no asistirá', [
-      {id:'nota', label:(valor === 'si' ? 'Nota para ' : 'Motivo para ') + agUnidadCorto(a.unidadId) + ' (opcional, ellos lo verán)', type:'textarea', placeholder:valor === 'si' ? 'Ej. Intervendrá 15 minutos. Llegar con 30 min de anticipación.' : 'Ej. Tiene otro compromiso. Enviará a un representante.'}
-    ]);
+    const campos = valor === 'si'
+      ? [{id:'nota', label:'Nota para ' + agUnidadCorto(a.unidadId) + ' (opcional, ellos lo verán)', type:'textarea', placeholder:'Ej. Intervendrá 15 minutos. Llegar con 30 min de anticipación.'}]
+      : [{id:'delegado', label:'¿En quién delega? (elige de la lista del organigrama o escribe otra persona)', type:'text', placeholder:'Nombre de quien asistirá en su lugar', opciones:listaResponsables()},
+         {id:'nota', label:'Instrucciones para ' + agUnidadCorto(a.unidadId) + ' (opcional, ellos lo verán)', type:'textarea', placeholder:'Ej. Coordinar con el delegado antes del evento.'}];
+    const v = await abrirFormModal(valor === 'si' ? 'El Gobernador asistirá' : 'El Gobernador delega esta actividad', campos);
     if(!v) return;
     a.asistencia = valor;
     a.asistenciaNota = v.nota || '';
+    a.delegadoNombre = valor === 'no' ? (v.delegado || '') : '';
     a.asistenciaFecha = ahoraISO();
     a.asistenciaRef = a.fecha + '|' + (a.horaInicio || '');
     a.asistenciaPor = ADMIN_EMAIL;
     if(!Array.isArray(a.historial)) a.historial = [];
-    a.historial.push({fecha:ahoraISO(), accion:valor === 'si' ? 'El Gobernador confirmó que asistirá' + (v.nota ? ': ' + v.nota : '') : 'El Gobernador indicó que no asistirá' + (v.nota ? ': ' + v.nota : '')});
+    a.historial.push({fecha:ahoraISO(), accion:valor === 'si' ? 'El Gobernador confirmó que asistirá' + (v.nota ? ': ' + v.nota : '') : 'El Gobernador delegó' + (v.delegado ? ' en ' + v.delegado : '') + (v.nota ? ': ' + v.nota : '')});
   }
   const ok = await agGuardarDoc(a);
-  if(ok) showToast(valor === null ? 'Decisión quitada' : (valor === 'si' ? 'Confirmado: el Gobernador asistirá' : 'Confirmado: el Gobernador no asistirá'));
+  if(ok) showToast(valor === null ? 'Decisión quitada' : (valor === 'si' ? 'Confirmado: el Gobernador asistirá' : 'Delegado' + (a.delegadoNombre ? ' en ' + a.delegadoNombre : '')));
   renderAgenda();
   if(!document.getElementById('sheet-decisiones').hidden) renderDecisiones();
 }
@@ -3657,14 +3702,14 @@ function decisionHtml(a){
   const d = asistenciaDe(a);
   let estado;
   if(d.estado === 'si') estado = '<span class="dec-pill si">✓ El Gobernador asistirá</span>';
-  else if(d.estado === 'no') estado = '<span class="dec-pill no">✕ El Gobernador no asistirá</span>';
+  else if(d.estado === 'no') estado = '<span class="dec-pill no">🤝 Delega' + (d.delegado ? ' en ' + escapeHtml(d.delegado) : '') + '</span>';
   else estado = '<span class="dec-pill pend">⏳ Por confirmar</span>';
   let h = '<div class="ag-asist">' + estado;
   if(d.cambio) h += '<small class="dec-cambio">Cambió la fecha u hora: hay que confirmar de nuevo.</small>';
   if(d.nota) h += '<small class="dec-nota">' + escapeHtml(d.nota) + '</small>';
   if(!modoUnidad){
     h += '<span class="dec-botones"><button type="button" class="btn small' + (d.estado === 'si' ? ' on-si' : '') + '" data-dec-si="' + a.id + '">✓ Asistirá</button>' +
-      '<button type="button" class="btn small' + (d.estado === 'no' ? ' on-no' : '') + '" data-dec-no="' + a.id + '">✕ No asistirá</button>' +
+      '<button type="button" class="btn small' + (d.estado === 'no' ? ' on-no' : '') + '" data-dec-no="' + a.id + '">🤝 Delegar</button>' +
       (d.estado !== 'pendiente' ? '<button type="button" class="btn small ghost" data-dec-quitar="' + a.id + '">Quitar</button>' : '') + '</span>';
   }
   return h + '</div>';
@@ -3692,9 +3737,9 @@ function renderDecisiones(){
     const d = asistenciaDe(a);
     const lugar = a.ubicacion || (a.geo && a.geo.direccion) || '';
     return '<div class="dec-fila"><div class="dec-cuando"><b>' + escapeHtml(a.horaInicio || 'Todo el día') + '</b><small>' + escapeHtml(fmtDate(a.fecha)) + '</small></div>' +
-      '<div class="dec-info"><b>' + escapeHtml(a.actividad) + '</b><small>' + escapeHtml(agUnidadCorto(a.unidadId)) + (lugar ? ' · ' + escapeHtml(lugar) : '') + '</small>' +
-      (d.estado !== 'pendiente' ? '<span class="dec-pill ' + d.estado + '">' + (d.estado === 'si' ? '✓ Asistirá' : '✕ No asistirá') + '</span>' : '') + '</div>' +
-      '<div class="dec-acc"><button type="button" class="btn small' + (d.estado === 'si' ? ' on-si' : '') + '" data-dec-si="' + a.id + '">✓ Asistirá</button><button type="button" class="btn small' + (d.estado === 'no' ? ' on-no' : '') + '" data-dec-no="' + a.id + '">✕ No asistirá</button></div></div>';
+      '<div class="dec-info"><b>' + escapeHtml(a.actividad) + '</b><small><i class="ag-dot" style="background:' + colorUnidad(a.unidadId) + '"></i>' + escapeHtml(agUnidadCorto(a.unidadId)) + (lugar ? ' · ' + escapeHtml(lugar) : '') + '</small>' +
+      (d.estado !== 'pendiente' ? '<span class="dec-pill ' + d.estado + '">' + (d.estado === 'si' ? '✓ Asistirá' : '🤝 Delega' + (d.delegado ? ' en ' + escapeHtml(d.delegado) : '')) + '</span>' : '') + '</div>' +
+      '<div class="dec-acc"><button type="button" class="btn small' + (d.estado === 'si' ? ' on-si' : '') + '" data-dec-si="' + a.id + '">✓ Asistirá</button><button type="button" class="btn small' + (d.estado === 'no' ? ' on-no' : '') + '" data-dec-no="' + a.id + '">🤝 Delegar</button></div></div>';
   };
   cont.innerHTML =
     '<h4 class="ar-sec">Por confirmar <span>' + pend.length + '</span></h4>' +

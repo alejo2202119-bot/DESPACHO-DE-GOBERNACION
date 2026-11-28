@@ -19,7 +19,7 @@ service cloud.firestore {
     }
     // La decisión de asistencia del Gobernador solo la toma el Despacho.
     function camposDecision() {
-      return ['asistencia', 'asistenciaNota', 'asistenciaFecha', 'asistenciaRef', 'asistenciaPor'];
+      return ['asistencia', 'asistenciaNota', 'asistenciaFecha', 'asistenciaRef', 'asistenciaPor', 'delegadoNombre'];
     }
 
     // Todo el sistema (documentos, ciudadanos, ayudas, presupuesto...) es solo del Despacho.

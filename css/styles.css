@@ -988,6 +988,7 @@
   .ag-chip{display:block;max-width:100%;font-family:inherit;font-size:10px;line-height:1.3;padding:1px 5px;border-radius:4px;border:0;border-left:3px solid var(--slate);background:#E7EEF6;color:var(--navy);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;cursor:pointer;}
   .ag-chip b{font-weight:800;}
   .ag-chip i{font-style:normal;font-weight:700;opacity:.75;}
+  .ag-dot{display:inline-block !important;width:7px;height:7px;min-width:7px;border-radius:50%;opacity:1 !important;margin-right:4px;vertical-align:middle;flex-shrink:0;}
   .ag-chip.alta,.ag-ev.alta{background:#FBE3E5;border-color:var(--flagred);color:#7A1020;}
   .ag-chip.media,.ag-ev.media{background:var(--gold-bg);border-color:var(--gold-deep);color:#5A4300;}
   .ag-chip.hecha,.ag-ev.hecha{text-decoration:line-through;opacity:.55;}
@@ -1155,6 +1156,15 @@
   .ag-tag{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#E7EEF6;color:var(--navy);}
   .ag-tag.dep{background:var(--gold-bg);color:#5A4300;}
   .ag-det{font-size:12.5px;color:var(--ink);margin:3px 0;}
+  .ag-prep{font-size:12.5px;color:var(--ink);margin:6px 0;background:var(--surface-alt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;}
+  .ag-prep b{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--slate);margin-bottom:4px;}
+  .ag-prep dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;}
+  .ag-prep dt{font-weight:700;color:var(--navy-deep);white-space:nowrap;}
+  .ag-prep dd{margin:0;}
+  .chk-grupo{display:flex;flex-wrap:wrap;gap:8px;}
+  .chk-chip{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--surface-alt);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;transition:background .15s, border-color .15s;}
+  .chk-chip:has(input:checked){background:#E7EEF6;border-color:var(--navy);color:var(--navy-deep);}
+  .chk-chip input{margin:0;accent-color:var(--navy);}
   .ruta-mapa{height:340px;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);}
   .ruta-resumen{margin:10px 0;font-size:14px;color:var(--navy-deep);}
   .ruta-resumen.err{color:var(--danger);font-weight:600;font-size:13px;}
