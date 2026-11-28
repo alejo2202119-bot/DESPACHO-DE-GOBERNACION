@@ -495,6 +495,18 @@
     background-repeat:no-repeat;
   }
   .login-grid{display:none;}
+  .login-overlay::before,.login-overlay::after{
+    content:'';position:fixed;z-index:0;pointer-events:none;width:560px;height:220px;
+    background:linear-gradient(100deg, transparent 0%, transparent 38%, var(--gold) 42%, var(--gold-deep) 48%, var(--navy) 52%, var(--navy-deep) 58%, transparent 62%, transparent 100%);
+    opacity:.55;filter:blur(.3px);
+  }
+  .login-overlay::before{top:-110px;left:-200px;transform:rotate(-16deg);}
+  .login-overlay::after{bottom:-110px;right:-200px;transform:rotate(-16deg);}
+  @media (max-width:560px){
+    .login-overlay::before,.login-overlay::after{width:320px;height:130px;opacity:.4;}
+    .login-overlay::before{top:-75px;left:-150px;}
+    .login-overlay::after{bottom:-75px;right:-150px;}
+  }
   .login-stack{position:relative;z-index:1;width:100%;max-width:340px;margin:auto;}
   .login-badge{
     display:flex;align-items:center;gap:9px;width:fit-content;max-width:100%;
