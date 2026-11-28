@@ -495,7 +495,7 @@
     background-repeat:no-repeat;
   }
   .login-grid{display:none;}
-  .login-stack{position:relative;z-index:1;width:100%;max-width:392px;margin:auto;}
+  .login-stack{position:relative;z-index:1;width:100%;max-width:330px;margin:auto;}
   .login-badge{
     display:flex;align-items:center;gap:9px;width:fit-content;max-width:100%;
     margin:0 auto 20px;padding:6px 16px 6px 7px;border-radius:99px;
@@ -506,12 +506,12 @@
   .login-badge span{font-size:11px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,0.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .login-card{
     position:relative;
-    background:rgba(255,255,255,0.05);
-    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    background:rgba(255,255,255,0.035);
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
     border:1px solid rgba(96,146,235,0.22);
-    border-radius:22px;
-    padding:34px 30px 28px;
-    box-shadow:0 30px 70px rgba(2,10,30,0.55), 0 0 0 1px rgba(23,83,214,0.12), inset 0 1px 0 rgba(255,255,255,0.08);
+    border-radius:20px;
+    padding:24px 24px 20px;
+    box-shadow:0 30px 70px rgba(2,10,30,0.5), 0 0 0 1px rgba(23,83,214,0.12), inset 0 1px 0 rgba(255,255,255,0.08);
   }
   .login-card::before{
     content:'';position:absolute;top:0;left:22px;right:22px;height:1px;
@@ -523,10 +523,10 @@
   }
   .login-card h2{
     font-family:'Inter',sans-serif;font-weight:800;letter-spacing:-0.02em;
-    font-size:24px;margin:0 0 8px;color:#fff;text-align:center;
+    font-size:21px;margin:0 0 6px;color:#fff;text-align:center;
   }
-  .login-card > p{margin:0 0 26px;color:rgba(255,255,255,0.5);font-size:12.5px;text-align:center;line-height:1.5;}
-  .login-card .field{text-align:left;margin-bottom:15px;}
+  .login-card > p{margin:0 0 18px;color:rgba(255,255,255,0.5);font-size:12.5px;text-align:center;line-height:1.5;}
+  .login-card .field{text-align:left;margin-bottom:13px;}
   .login-card .field label{color:rgba(255,255,255,0.55);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
   .login-card .field input{
     background:rgba(23,83,214,0.08);border:1px solid rgba(110,156,235,0.28);color:#fff;
