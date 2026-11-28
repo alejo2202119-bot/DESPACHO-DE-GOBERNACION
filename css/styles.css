@@ -484,21 +484,16 @@
     position:fixed;inset:0;z-index:1000;
     display:flex;align-items:center;justify-content:center;padding:24px;
     overflow-y:auto;overflow-x:hidden;
-    background:
-      radial-gradient(900px 620px at 10% -8%, rgba(255,199,44,0.16), transparent 60%),
-      radial-gradient(900px 700px at 102% 12%, rgba(23,83,214,0.46), transparent 60%),
-      radial-gradient(820px 640px at 50% 118%, rgba(11,44,104,0.55), transparent 58%),
-      linear-gradient(165deg, #12275E 0%, #060E1E 100%);
-  }
-  .login-grid{
-    position:fixed;inset:0;z-index:0;pointer-events:none;
     background-image:
-      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
-    background-size:44px 44px;
-    -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 38%, black 35%, transparent 82%);
-    mask-image:radial-gradient(ellipse 75% 65% at 50% 38%, black 35%, transparent 82%);
+      linear-gradient(180deg, rgba(4,6,12,0.74) 0%, rgba(4,6,12,0.84) 45%, rgba(2,4,8,0.97) 100%),
+      radial-gradient(900px 620px at 8% -6%, rgba(255,199,44,0.2), transparent 60%),
+      linear-gradient(0deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.9) 22%, transparent 50%),
+      url('../assets/login-fondo-gobernacion.jpg');
+    background-size:auto, auto, auto, cover;
+    background-position:center, center, center, center 35%;
+    background-repeat:no-repeat;
   }
+  .login-grid{display:none;}
   .login-stack{position:relative;z-index:1;width:100%;max-width:392px;margin:auto;}
   .login-badge{
     display:flex;align-items:center;gap:9px;width:fit-content;max-width:100%;
