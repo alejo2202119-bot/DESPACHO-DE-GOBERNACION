@@ -41,14 +41,7 @@
     line-height:1.5;
     min-height:100vh;
   }
-  body::before{
-    content:'';
-    position:fixed;top:0;left:0;right:0;height:8px;
-    background:var(--flag-stripes);
-    box-shadow:0 3px 12px rgba(0,20,60,0.25);
-    z-index:1001;
-  }
-  .app-shell{display:flex;align-items:flex-start;min-height:100vh;padding-top:8px;position:relative;z-index:1;}
+  .app-shell{display:flex;align-items:flex-start;min-height:100vh;position:relative;z-index:1;}
 
   /* SIDEBAR */
   .sidebar{
