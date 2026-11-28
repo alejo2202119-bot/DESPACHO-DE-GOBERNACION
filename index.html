@@ -2,11 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Despacho Digital — Sistema Integral de Gestión</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="css/styles.css?v=20261125ax">
 </head>
 <body>
 <div class="login-overlay" id="login-overlay">
@@ -18,13 +20,20 @@
     </div>
     <div class="login-card">
       <span class="login-kicker">Despacho Digital</span>
-      <h2>Acceso al sistema</h2>
-      <p>Panel interno de gestión — uso restringido a personal autorizado.</p>
+      <h2 id="login-titulo">Acceso al sistema</h2>
+      <div class="login-seg" role="tablist" aria-label="Tipo de acceso">
+        <button type="button" role="tab" id="login-tab-despacho" class="on" aria-selected="true">Despacho</button>
+        <button type="button" role="tab" id="login-tab-dep" aria-selected="false">Dependencia</button>
+      </div>
+      <p id="login-hint">Escribe tu contraseña para entrar.</p>
       <form id="login-form">
-        <input type="email" id="login-user" autocomplete="username" value="despacho@1.com" hidden>
+        <div class="field" id="login-user-campo" hidden>
+          <label for="login-user">Correo de la dependencia</label>
+          <input type="email" id="login-user" autocomplete="username" placeholder="correo@ejemplo.com">
+        </div>
         <div class="field">
           <label>Contraseña</label>
-          <input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••" required autofocus>
+          <div class="pw-wrap"><input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••" required autofocus><button type="button" class="pw-ojo" data-pw-ver="login-pass" aria-label="Mostrar u ocultar la contraseña">Ver</button></div>
         </div>
         <div class="login-error" id="login-error" style="display:none;">Contraseña incorrecta.</div>
         <button type="submit" class="login-submit">Ingresar</button>
@@ -35,170 +44,160 @@
 </div>
 <div class="app-shell">
   <nav class="sidebar">
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Reducir el menú" aria-expanded="true" title="Reducir el menú">‹</button>
     <img class="sidebar-logo" id="img-banner-gobernacion" src="assets/logo-gobernacion-banner.png" crossorigin="anonymous" alt="Gobernación del Estado Táchira">
     <div class="sidebar-nav">
-      <button class="navitem active" data-view="guia"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guía de Uso</span></button>
-      <button class="navitem" data-view="resumen"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Resumen</span><span class="count" id="count-resumen">0</span></button>
-      <button class="navitem" data-view="dependencias"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 21 9 3 9"/></svg><span>Dependencias</span><span class="count" id="count-dependencias">0</span></button>
-      <button class="navitem" data-view="agenda"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda por Dirección</span></button>
-      <button class="navitem" data-view="ciudadano"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Control Ciudadano</span><span class="count" id="count-ciudadano">0</span></button>
-      <button class="navitem" data-view="ayudas"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Ayudas Sociales</span><span class="count" id="count-ayudas">0</span></button>
-      <button class="navitem" data-view="bandeja"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Bandeja del Gobernador</span><span class="count" id="count-bandeja">0</span></button>
-      <button class="navitem" data-view="kanban"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Tablero</span></button>
-      <button class="navitem" data-view="nuevo"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>Nueva Entrada</span></button>
-      <button class="navitem" data-view="archivo"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>Archivo</span></button>
-    </div>
-    <div class="sidebar-sync">
-      <button class="btn small" onclick="descargarRespaldo()">⬇️ Descargar datos</button>
-      <button class="btn small" onclick="document.getElementById('respaldo-file-input').click()">⬆️ Cargar datos</button>
+      <div class="nav-group">Panorama</div>
+      <button class="navitem active" data-view="resumen"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Resumen</span><span class="count" id="count-resumen">0</span></button>
+      <button class="navitem" data-view="estadisticas"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span>Estadísticas</span></button>
+      <button class="navitem" data-view="organigrama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5M12 12v5"/></svg><span>Organigrama</span></button>
+      <div class="nav-group">Documentos</div>
+      <button class="navitem" data-view="nuevo"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>Correspondencia</span><span class="count" id="count-corr">0</span></button>
+      <button class="navitem nav-oculto" tabindex="-1" aria-hidden="true" data-view="bandeja"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Bandeja del Gobernador</span><span class="count" id="count-bandeja">0</span></button>
+      <button class="navitem nav-oculto" tabindex="-1" aria-hidden="true" data-view="kanban"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Tablero</span></button>
+      <button class="navitem nav-oculto" tabindex="-1" aria-hidden="true" data-view="archivo"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>Archivo</span></button>
+      <div class="nav-group">Ciudadanos</div>
+      <button class="navitem" data-view="ciudadano"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Atención ciudadana</span><span class="count" id="count-ciudadano">0</span></button>
+      <div class="nav-group">Agenda</div>
+      <button class="navitem" data-view="agenda"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda general</span></button>
+      </div>
+    <div class="usuario-unidad" id="usuario-unidad" hidden><span>Usuario de</span><b id="usuario-unidad-nombre"></b></div>
+    <div class="sync-estado" id="sync-estado"></div>
+    <div class="sidebar-tools">
+      <button class="btn small" onclick="descargarRespaldo()" title="Guardar una copia de todos los datos"><span class="ico">⬇</span><span class="t">Guardar</span></button>
+      <button class="btn small" onclick="document.getElementById('respaldo-file-input').click()" title="Cargar una copia guardada"><span class="ico">⬆</span><span class="t">Cargar</span></button>
       <input type="file" id="respaldo-file-input" accept="application/json" style="display:none;">
+      <button class="btn small sidebar-logout" onclick="cerrarSesion()" title="Cerrar sesión"><span class="ico">✕</span><span class="t">Cerrar sesión</span></button>
     </div>
-    <button class="btn small sidebar-logout" onclick="cerrarSesion()">Cerrar sesión</button>
   </nav>
 
   <main class="main-content">
-  <!-- GUIA DE USO -->
-  <div class="view active" id="view-guia">
-    <h2 class="view-title">Guía de uso</h2>
-    <p class="view-sub">Qué es cada sección y qué hace cada botón, explicado sin tecnicismos.</p>
-
-    <div class="guide-intro">
-      <h3>Antes de empezar — 3 cosas que te van a quitar preocupaciones</h3>
-      <ul>
-        <li id="guia-persistencia"><strong>Todo se guarda solo, al instante.</strong> No existe un botón de "guardar" que se te pueda olvidar apretar. Cierras esta página y la vuelves a abrir, y todo sigue ahí — siempre que sea en este mismo navegador y esta misma computadora.</li>
-        <li><strong>Casi todo se puede editar después.</strong> Estados, avances, contactos, textos — nada queda fijo para siempre.</li>
-        <li><strong>Nunca se envía nada solo.</strong> Cuando el sistema arma un mensaje de Telegram, siempre te lo muestra primero en la pantalla para que tú decidas copiarlo o mandarlo. No hay envíos automáticos a tus espaldas.</li>
-      </ul>
-    </div>
-
-    <div class="guide-section" id="guia-compartir">
-      <h4>💾 Descargar / Cargar datos — respaldo, no la forma principal de compartir</h4>
-      <p class="guide-what"><strong>¿Por qué existen estos botones si ya todo se sincroniza solo?</strong> Sirven como copia de seguridad: para guardar un respaldo por si acaso, o para restaurar datos si algún día trabajas sin internet. No hace falta usarlos para que otra persona vea lo mismo que tú — con abrir el mismo enlace ya le alcanza.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">⬇️ Descargar datos</span><span class="gb-desc">Baja un archivo de respaldo con todo lo registrado hasta ese momento (documentos, dependencias, ayudas, peticiones, todo).</span></div>
-        <div class="guide-btn-row"><span class="gb-name">⬆️ Cargar datos</span><span class="gb-desc">Restaura un archivo de respaldo, reemplazando los datos actuales — para todos, no solo para ti, porque se guarda en la base de datos compartida. Úsalo con cuidado y solo si sabes que es lo que quieres hacer; el sistema te pide confirmación antes de aplicarlo.</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>📊 Resumen</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> Tu primer vistazo del día. No hay nada que llenar aquí, solo leer.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Alertas de arriba</span><span class="gb-desc">El sistema revisa solo si algo necesita tu atención: presupuesto por acabarse, meta del trimestre atrasada, documento vencido sin firmar, petición ciudadana sin respuesta hace más de 15 días. Si no hay nada, dice que todo está al día.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Tarjetas de abajo</span><span class="gb-desc">Cinco números clave: presupuesto ejecutado, pendientes en la Bandeja del Gobernador, ayudas sociales entregadas, dependencias activas, peticiones ciudadanas pendientes.</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>🏛 Dependencias</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> Las 5 áreas del Despacho (Consultoría Jurídica, ODACYSS, Gestión Social —con Autoconstrucción adentro—, Observatorio de Frontera, Residencias de Gobernadores), cada una con su presupuesto y su meta del trimestre.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Ver detalle ▼</span><span class="gb-desc">Despliega la información completa de esa dependencia: contrataciones, subprogramas y el recuadro de contacto.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Guardar avance</span><span class="gb-desc">Actualiza cuánto lleva cumplido esa dependencia de su meta (ej. cuántas ayudas ya entregó de las 100 que tiene como objetivo).</span></div>
-        <div class="guide-btn-row"><span class="gb-name">+ Registrar contratación</span><span class="gb-desc">Anota una compra o contrato que hizo esa dependencia, con proveedor y monto.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Solicitar partida extraordinaria</span><span class="gb-desc">Pide dinero adicional cuando el presupuesto no alcanza. La solicitud aparece con botones "Autorizar" / "Rechazar" para que el Gobernador decida ahí mismo.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Campo de Telegram</span><span class="gb-desc">Ahí guardas el contacto del responsable de esa dependencia en cuanto lo consigas — queda vacío hasta que tú lo llenes.</span></div>
-      </div>
-      <p class="guide-what" style="margin-top:16px;"><strong>Más abajo en esta misma pestaña:</strong> "Otras direcciones y entes de la Gobernación" — para registrar secretarías, institutos o fundaciones que no tienen presupuesto propio en este sistema, pero que necesitas poder elegir al registrar una petición ciudadana.</p>
-    </div>
-
-    <div class="guide-section">
-      <h4>📅 Agenda por Dirección</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> Un calendario propio para cada dependencia o ente — ahí planifican, día por día, qué van a hacer. Sirve para llevar control real de lo que cada dirección tiene programado, no solo de lo que ya pasó.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Dirección / Ente</span><span class="gb-desc">Elige a quién le pertenece la agenda que vas a ver o llenar — cualquiera de las 5 dependencias, sus subprogramas, o las "Otras direcciones y entes" registradas en Dependencias.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Clic sobre un día del calendario</span><span class="gb-desc">Lo selecciona (se pone en azul) y abajo aparecen sus actividades. El numerito rojo en una fecha indica cuántas actividades ya tiene planificadas ese día.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">+ Agregar actividad</span><span class="gb-desc">Anota qué se hará ese día para esa dirección. Queda en la lista de abajo, debajo del calendario.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Marcar realizada / Marcar pendiente</span><span class="gb-desc">Indica si esa actividad ya se cumplió o todavía está por hacerse.</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>👥 Control Ciudadano</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> Donde registras lo que pide un ciudadano y le das seguimiento hasta responderle — en físico y en digital a la vez.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Registrar petición</span><span class="gb-desc">Nombres, apellidos, cédula, correo, teléfono y dirección de habitación del ciudadano son obligatorios — sin esos datos completos no se puede registrar el caso. Le asigna un número de seguimiento solo.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Clic sobre la fila</span><span class="gb-desc">Abre el detalle de esa petición con las siguientes opciones.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Marcar en atención</span><span class="gb-desc">Indica que ya alguien está trabajando en el caso.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Registrar respuesta</span><span class="gb-desc">Escribes qué se hizo o qué se le va a responder al ciudadano.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Notificar por Telegram</span><span class="gb-desc">Abre un mensaje ya redactado con la respuesta, listo para copiar o enviar.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Generar oficio dirigido al Gobernador</span><span class="gb-desc">Convierte el caso en un oficio formal automáticamente — si el ciudadano lo escribió de forma coloquial, lo reorganiza en lenguaje formal. Lo puedes editar en el cuadro de texto.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Enviar a Bandeja del Gobernador</span><span class="gb-desc">Manda ese oficio ya redactado a la Bandeja, para que quede esperando la firma del Gobernador como cualquier otro documento. Solo a partir de aquí el caso pasa a formar parte de la sección "Archivo" del menú (porque ahí es donde vive como documento con oficio).</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Descargar PDF / Copiar oficio</span><span class="gb-desc">Te da el oficio como archivo PDF, o el texto para pegarlo donde lo necesites.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Archivar petición</span><span class="gb-desc"><strong>Ojo:</strong> esto NO manda la petición a la sección "Archivo" del menú — esa sección es solo para documentos y oficios. "Archivar petición" simplemente cierra el caso dentro de Control Ciudadano: la petición se queda en su mismo registro, solo que ahora con estado "Archivada" (búscala ahí filtrando por ese estado).</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>🤝 Ayudas Sociales</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> El registro de cada ayuda entregada y de dónde sale el dinero.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Registrar ayuda</span><span class="gb-desc">Descripción, dependencia, fuente del dinero (presupuesto propio, la Fundación de la Familia Tachirense, Finanzas, o una partida extraordinaria) y monto.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Chips de arriba</span><span class="gb-desc">Cuánto se ha entregado en total por cada fuente de financiamiento.</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>📥 Bandeja del Gobernador</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> Solo lo que ya está listo para que el Gobernador decida — no todo lo que se registra aparece aquí de inmediato. Un documento nuevo entra como "Recibido" y hay que avanzarlo (ver "Nueva Entrada" y "Tablero" más abajo) antes de que llegue a esta Bandeja.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Aprobar / Rechazar</span><span class="gb-desc">La decisión del Gobernador sobre ese documento.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Derivar</span><span class="gb-desc">Lo manda a otra dirección para que lo revisen antes de decidir.</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>📋 Tablero</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> La misma correspondencia que ves en la Bandeja y en el Archivo, pero como columnas de avance: Recibido → En Revisión → En Despacho → Decidido → Archivado. <strong>Aquí es donde avanzas un documento hasta que llegue a la Bandeja del Gobernador</strong> (columna "En Despacho").</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Menú de cada tarjeta</span><span class="gb-desc">Cambia el estado de ese documento, moviéndolo de una columna a otra — así es como un documento "Recibido" pasa a "En Revisión" y luego a "En Despacho" (donde ya aparece en la Bandeja).</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>➕ Nueva Entrada</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> El formulario para registrar cualquier documento que entre al Despacho: punto de cuenta, oficio, memorando, gaceta, resolución, decreto, informe, solicitud, contrato o convenio.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Registrar documento</span><span class="gb-desc">Le asigna un número de seguimiento solo (por ejemplo DES-2026-0001) y queda visible en el Tablero y en el Archivo, con estado "Recibido" — <strong>todavía no aparece en la Bandeja del Gobernador.</strong> Para que llegue ahí, avánzalo desde el Tablero o desde el Archivo (ver más abajo).</span></div>
-      </div>
-    </div>
-
-    <div class="guide-section">
-      <h4>🗄 Archivo</h4>
-      <p class="guide-what"><strong>¿Qué es?</strong> La búsqueda de todo lo que ha pasado por el Despacho, sin importar en qué estado esté.</p>
-      <div class="guide-buttons">
-        <div class="guide-btn-row"><span class="gb-name">Buscador y filtro</span><span class="gb-desc">Escribe cualquier palabra del asunto, remitente o número, y filtra por estado.</span></div>
-        <div class="guide-btn-row"><span class="gb-name">Clic sobre una fila</span><span class="gb-desc">Muestra la trazabilidad completa: quién tocó ese documento y cuándo, desde que entró hasta hoy. Si el documento está "Recibido" o "En Revisión", aquí mismo aparece un botón para avanzarlo — es la forma más directa de llevar un documento hasta la Bandeja del Gobernador, sin tener que ir al Tablero.</span></div>
-      </div>
-    </div>
-  </div>
-
   <!-- RESUMEN -->
-  <div class="view" id="view-resumen">
+  <div class="view active" id="view-resumen">
     <h2 class="view-title">Resumen ejecutivo</h2>
-    <p class="view-sub">Indicadores globales del Despacho, de un vistazo.</p>
+    <div class="view-purpose"><div><b>Para qué sirve</b>Ver de un vistazo cómo está el Despacho hoy.</div><div><b>Qué haces aquí</b>Toca cualquier tarjeta y te lleva directo a donde está esa novedad.</div></div>
     <div class="stat-cards">
-      <div class="stat-card" id="stat-presupuesto"></div>
-      <div class="stat-card acc-gold" id="stat-bandeja"></div>
-      <div class="stat-card acc-red" id="stat-vencidos"></div>
-      <div class="stat-card acc-red" id="stat-ayudas"></div>
-      <div class="stat-card" id="stat-dependencias"></div>
-      <div class="stat-card acc-gold" id="stat-ciudadano"></div>
+      <div class="stat-card" id="stat-presupuesto" role="button" tabindex="0" data-ir="presupuesto" aria-label="Ir al dinero en Estadísticas"></div>
+      <div class="stat-card acc-tasa" id="stat-tasa" role="button" tabindex="0" data-ir="tasa" aria-label="Ir a la tasa del dólar y la pérdida"></div>
+      <div class="stat-card acc-gold" id="stat-bandeja" role="button" tabindex="0" data-ir="bandeja" aria-label="Ir a la Bandeja del Gobernador"></div>
+      <div class="stat-card acc-red" id="stat-vencidos" role="button" tabindex="0" data-ir="vencidos" aria-label="Ir a los documentos vencidos"></div>
+      <div class="stat-card acc-red" id="stat-ayudas" role="button" tabindex="0" data-ir="ayudas" aria-label="Ir a las ayudas sociales"></div>
+      <div class="stat-card" id="stat-dependencias" role="button" tabindex="0" data-ir="dependencias" aria-label="Ir a las dependencias"></div>
+      <div class="stat-card acc-gold" id="stat-ciudadano" role="button" tabindex="0" data-ir="ciudadano" aria-label="Ir a las peticiones ciudadanas"></div>
     </div>
   </div>
 
-  <!-- DEPENDENCIAS -->
-  <div class="view" id="view-dependencias">
-    <h2 class="view-title">Dependencias adscritas al Despacho</h2>
-    <p class="view-sub">Presupuesto, metas del Plan Operativo Anual (POA), contrataciones y solicitudes de partida extraordinaria.</p>
-    <div class="dep-grid" id="dep-grid"></div>
+  <!-- ESTADÍSTICAS -->
+  <div class="view" id="view-estadisticas">
+    <div class="ag-top">
+      <h2 class="view-title">Estadísticas</h2>
+      <div class="ag-controles">
+        <div class="ag-seg" role="tablist" aria-label="Qué quieres ver">
+          <button type="button" role="tab" data-es-tab="panorama" class="on">Panorama</button>
+          <button type="button" role="tab" data-es-tab="dinero">Dinero y pérdida</button>
+          <button type="button" role="tab" data-es-tab="tasa">Tasa del día</button>
+          <button type="button" role="tab" data-es-tab="respuesta">Tiempo de respuesta</button>
+          <button type="button" role="tab" data-es-tab="pendientes">Sin respuesta</button>
+        </div>
+        <div class="ag-seg" id="es-periodo" role="group" aria-label="Periodo">
+          <button type="button" data-es-periodo="7">7 días</button>
+          <button type="button" data-es-periodo="30" class="on">30 días</button>
+          <button type="button" data-es-periodo="90">90 días</button>
+          <button type="button" data-es-periodo="0">Todo</button>
+        </div>
+      </div>
+      <div class="ag-acciones"><button type="button" class="btn small" id="es-csv" title="Descargar estos datos para Excel">⬇ Exportar CSV</button></div>
+    </div>
+    <div class="view-purpose"><div><b>Para qué sirve</b>Ver cómo va el dinero, cuánto tardamos en responder y a quién todavía no se le ha respondido.</div><div><b>Qué haces aquí</b>Elige una pestaña y un periodo. Todo se calcula en vivo con lo que hay registrado.</div></div>
+    <div class="es-stage" id="es-stage"></div>
+  </div>
 
-    <h2 class="view-title" style="margin-top:32px;">Otras direcciones y entes de la Gobernación</h2>
-    <p class="view-sub">Secretarías, institutos, fundaciones u otros entes que dependen del Despacho pero no llevan seguimiento presupuestario en este sistema — regístralos aquí para poder vincularlos en Control Ciudadano.</p>
-    <div class="org-directory" id="organismos-list"></div>
-    <div class="card">
-      <h2 class="view-title" style="font-size:14px;">Registrar dirección o ente</h2>
-      <form id="form-organismo">
+  <!-- ORGANIGRAMA (incluye lista de unidades y presupuesto del Despacho) -->
+  <div class="view" id="view-organigrama">
+    <div class="org-head">
+      <h2 class="view-title">Organigrama de la Gobernación del Estado Táchira</h2>
+      <div class="org-stats" id="org-stats"></div>
+    </div>
+    <div class="org-tabs" role="tablist">
+      <button type="button" class="org-tab on" role="tab" data-org-tab="mapa">Organigrama</button>
+      <button type="button" class="org-tab" role="tab" data-org-tab="lista">Lista y contactos</button>
+      <button type="button" class="org-tab" role="tab" data-org-tab="presupuesto">Presupuesto del Despacho <span class="org-tab-n" id="count-dependencias">0</span></button>
+    </div>
+
+    <div class="org-pane" id="org-pane-mapa">
+      <div class="view-purpose"><div><b>Para qué sirve</b>Ver quién depende de quién en la Gobernación.</div><div><b>Qué haces aquí</b>Toca una unidad para ver su detalle; usa el buscador para ubicarla.</div></div>
+      <div class="org-toolbar">
+        <input type="search" id="org-buscar" placeholder="Buscar una unidad (ej. Finanzas, FUNDESTA, Policía…)" autocomplete="off">
+        <div class="org-leyenda">
+          <span><i class="lg lg-sel"></i> Seleccionada</span>
+          <span><i class="lg lg-dotted"></i> Recuadro punteado (consejos)</span>
+          <span><i class="lg lg-extra"></i> Unidad propia del Despacho</span>
+        </div>
+      </div>
+      <div class="org-canvas"><div id="org-tree"></div></div>
+      <details class="org-legal-box">
+        <summary>Base legal del organigrama</summary>
+        <p>Organigrama actualizado según los siguientes instrumentos. Elaborado por la Dirección de Sistemas e Informática (DISI), Departamento de Organización y Métodos.</p>
+        <ul id="org-legal"></ul>
+      </details>
+    </div>
+
+    <div class="org-pane" id="org-pane-lista" hidden>
+      <div class="view-purpose"><div><b>Para qué sirve</b>Tener todas las unidades con su responsable y contacto.</div><div><b>Qué haces aquí</b>Busca una unidad, ábrela en el organigrama, mira su agenda o edita su contacto.</div></div>
+      <div class="dir-toolbar">
+        <div class="dir-fila">
+          <input type="search" id="dir-buscar" placeholder="Buscar unidad o responsable (ej. Finanzas, FUNDESTA, Policía…)" autocomplete="off">
+          <button type="button" class="btn" data-sheet-abrir="sheet-organismo">+ Registrar otra unidad</button>
+        </div>
+        <div class="dir-chips" id="dir-chips"></div>
+      </div>
+      <div class="dir-lista" id="organismos-list"></div>
+    </div>
+
+    <div class="org-pane" id="org-pane-presupuesto" hidden>
+      <div class="view-purpose"><div><b>Para qué sirve</b>Llevar el presupuesto, las metas y las contrataciones de las áreas propias del Despacho.</div><div><b>Qué haces aquí</b>Abre un área con «Ver detalle» para actualizar su avance, registrar una contratación o pedir una partida extraordinaria.</div></div>
+      <div class="dep-grid" id="dep-grid"></div>
+    </div>
+
+    <div class="sheet-overlay" id="org-detalle" hidden></div>
+    <div class="sheet-overlay" id="sheet-usuario" data-local hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="usr-titulo">
+        <div class="sheet-head"><div><span class="org-d-tipo" id="usr-unidad">Dependencia</span><h3 id="usr-titulo">Crear usuario</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <form id="form-usuario" novalidate>
+            <p class="sheet-ayuda">La dependencia entra desde la pantalla de acceso, en la pestaña «Dependencia», con el correo y la clave que le des aquí.</p>
+            <div class="form-grid">
+              <div class="field full"><label for="usr-email">Correo de la dependencia <span class="req">*</span></label><input type="email" id="usr-email" placeholder="institucion@correo.com" autocomplete="off"></div>
+              <div class="field full"><label for="usr-nombre">Nombre de quien lo usará (opcional)</label><input type="text" id="usr-nombre" autocomplete="off"></div>
+              <div class="field"><label for="usr-pass">Contraseña <span class="req">*</span></label><div class="pw-wrap"><input type="password" id="usr-pass" autocomplete="new-password"><button type="button" class="pw-ojo" data-pw-ver="usr-pass usr-pass2" aria-label="Mostrar u ocultar las contraseñas">Ver</button></div></div>
+              <div class="field"><label for="usr-pass2">Repite la contraseña <span class="req">*</span></label><input type="password" id="usr-pass2" autocomplete="new-password"></div>
+              <div class="field full usr-fuerza-fila"><span id="usr-fuerza" aria-live="polite"></span><button type="button" class="btn small" id="usr-generar">Generar una contraseña segura</button></div>
+            </div>
+            <div class="ag-error" id="usr-error" role="alert"></div>
+            <div class="form-actions"><button type="button" class="btn" data-sheet-cerrar>Cancelar</button><button type="submit" class="btn primary" id="usr-crear-btn">Crear usuario</button></div>
+          </form>
+          <div id="usr-exito" hidden>
+            <div class="usr-ok">
+              <div class="usr-ok-ico">✓</div>
+              <p>Entrégale estos datos a <b id="usr-ok-unidad"></b>:</p>
+              <div class="usr-datos">
+                <div><span>Correo</span><b id="usr-ok-email"></b></div>
+                <div><span>Contraseña</span><b id="usr-ok-pass"></b><button type="button" class="btn small" id="usr-ok-ver">Ver</button></div>
+              </div>
+              <p class="sheet-ayuda">Entra desde la pestaña «Dependencia». Cuando quiera cambiarla, usa «Cambiar contraseña» en esta misma ficha.</p>
+              <div class="form-actions"><button type="button" class="btn" id="usr-copiar">Copiar datos de acceso</button><button type="button" class="btn primary" data-sheet-cerrar>Listo</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-organismo" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Registrar otra unidad">
+        <div class="sheet-head"><h3>Registrar otra unidad</h3><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <p class="sheet-ayuda">Para una dirección o ente que no figura en el organigrama oficial.</p>
+          <form id="form-organismo">
         <div class="form-grid">
           <div class="field">
             <label>Nombre</label>
@@ -209,6 +208,9 @@
             <select id="org-tipo">
               <option>Secretaría</option>
               <option>Dirección</option>
+              <option>Oficina</option>
+              <option>Corporación</option>
+              <option>Servicio desconcentrado</option>
               <option>Instituto Autónomo</option>
               <option>Fundación</option>
               <option>Empresa del Estado</option>
@@ -228,132 +230,209 @@
           <button type="submit" class="btn primary">Registrar dirección o ente</button>
         </div>
       </form>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- AGENDA POR DIRECCIÓN -->
+  <!-- AGENDA GENERAL -->
   <div class="view" id="view-agenda">
-    <h2 class="view-title">Agenda por Dirección</h2>
-    <p class="view-sub">Cada dependencia o ente registra aquí, día por día, qué va a hacer — un calendario propio para llevar control real de lo planificado.</p>
+    <div class="ag-top">
+      <h2 class="view-title">Agenda general</h2>
+      <div class="ag-controles">
+        <div class="ag-seg" role="tablist" aria-label="Vista de la agenda">
+          <button type="button" role="tab" data-ag-vista="mes" class="on">Mes</button>
+          <button type="button" role="tab" data-ag-vista="semana">Semana</button>
+          <button type="button" role="tab" data-ag-vista="dia">Día</button>
+        </div>
+        <div class="ag-nav">
+          <button type="button" class="btn small" id="ag-prev" aria-label="Anterior">‹</button>
+          <button type="button" class="btn small" id="ag-hoy">Hoy</button>
+          <button type="button" class="btn small" id="ag-next" aria-label="Siguiente">›</button>
+        </div>
+        <h3 class="ag-label" id="ag-label">—</h3>
+      </div>
+      <div class="ag-reloj" id="ag-reloj"><span id="ag-reloj-hora"></span><button type="button" class="ag-proximo" id="ag-proximo" hidden></button></div>
+      <div class="ag-leyenda" id="ag-leyenda"><span><i class="lg libre"></i>Disponible</span><span><i class="lg cerr"></i>Cerrado por el Despacho</span><span><i class="lg pas"></i>Ya pasó</span><b id="ag-leyenda-n"></b></div>
+      <div class="ag-acciones">
+        <button type="button" class="btn small ag-decisiones" id="ag-decisiones" title="Confirmar a cuáles actividades va el Gobernador y cerrar días">Decisiones <span class="ag-campana-n" id="ag-decisiones-n" hidden>0</span></button>
+        <button type="button" class="btn small ag-campana" id="ag-campana" aria-label="Avisos y próximas actividades" title="Avisos y próximas actividades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="ag-campana-n" id="ag-campana-n" hidden>0</span></button>
+        <select id="agenda-unidad" aria-label="Filtrar por dependencia"></select>
+        <button type="button" class="btn small" id="agenda-exportar-ics" title="Descargar la agenda para Google Calendar, Outlook o el teléfono">📅 Exportar</button>
+        <button type="button" class="btn primary" id="ag-nueva">+ Nueva actividad</button>
+      </div>
+    </div>
+    <div class="view-purpose"><div><b>Para qué sirve</b>Ver en un solo lugar todo lo que hace cada dependencia, con su hora.</div><div><b>Qué haces aquí</b>Cambia entre mes, semana y día. Toca un día para ver su detalle. Filtra por dependencia si quieres ver solo una.</div></div>
+    <div class="ag-wrap">
+      <div id="ag-vista-mes">
+        <div class="ag-dow"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+        <div class="ag-mes-grid" id="ag-mes-grid"></div>
+      </div>
+      <div id="ag-vista-semana" hidden><div class="ag-semana" id="ag-semana"></div></div>
+      <div id="ag-vista-dia" hidden><div class="ag-dia" id="ag-dia"></div></div>
+    </div>
 
-    <div class="card card-compact">
-      <div class="form-grid">
-        <div class="field">
-          <label>Dirección / Ente</label>
-          <select id="agenda-unidad"></select>
-        </div>
-        <div class="field">
-          <label>Vista</label>
-          <div class="agenda-vista-toggle">
-            <button type="button" class="btn small active" id="agenda-vista-mes">Mensual</button>
-            <button type="button" class="btn small" id="agenda-vista-semana">Semanal</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>&nbsp;</label>
-          <button type="button" class="btn small" id="agenda-exportar-ics">📅 Exportar a calendario (.ics)</button>
+    <div class="sheet-overlay" id="sheet-decisiones" hidden>
+      <div class="sheet ancho ag-sheet" role="dialog" aria-modal="true" aria-labelledby="dec-titulo">
+        <div class="sheet-head"><div><span class="org-d-tipo">Agenda</span><h3 id="dec-titulo">Decisiones del Gobernador</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body" id="dec-cuerpo"></div>
+      </div>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-cerrar-dias" data-local hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cd-titulo">
+        <div class="sheet-head"><div><span class="org-d-tipo">El Gobernador no puede ese día</span><h3 id="cd-titulo">Cerrar días</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <form id="form-cerrar-dias" novalidate>
+            <p class="sheet-ayuda">Las dependencias no podrán cargar actividades en los días que cierres. Las que ya estén cargadas no se borran.</p>
+            <div class="form-grid">
+              <div class="field"><label for="cd-desde">Desde <span class="req">*</span></label><input type="date" id="cd-desde"></div>
+              <div class="field"><label for="cd-hasta">Hasta (si son varios días)</label><input type="date" id="cd-hasta"></div>
+              <div class="field full"><label for="cd-motivo">Motivo <span class="req">*</span></label><input type="text" id="cd-motivo" placeholder="Ej. Evento oficial del Gobernador" autocomplete="off"></div>
+            </div>
+            <div class="ag-error" id="cd-error" role="alert"></div>
+            <div class="form-actions"><button type="button" class="btn" data-sheet-cerrar>Cancelar</button><button type="submit" class="btn primary">Cerrar días</button></div>
+          </form>
         </div>
       </div>
     </div>
 
-    <div class="agenda-cal-card" id="agenda-cal-mes">
-      <div class="agenda-cal-header">
-        <button type="button" class="btn small" id="agenda-mes-prev">‹ Anterior</button>
-        <h3 id="agenda-mes-label">—</h3>
-        <button type="button" class="btn small" id="agenda-mes-next">Siguiente ›</button>
+    <div class="sheet-overlay" id="sheet-avisos" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Avisos">
+        <div class="sheet-head"><div><span class="org-d-tipo">Agenda</span><h3>Avisos y próximas actividades</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body" id="avisos-cuerpo"></div>
       </div>
-      <div class="agenda-cal-dow">
-        <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
-      </div>
-      <div class="agenda-cal-grid" id="agenda-cal-grid"></div>
     </div>
 
-    <div class="agenda-cal-card" id="agenda-cal-semana" style="display:none;">
-      <div class="agenda-cal-header">
-        <button type="button" class="btn small" id="agenda-semana-prev">‹ Semana anterior</button>
-        <h3 id="agenda-semana-label">—</h3>
-        <button type="button" class="btn small" id="agenda-semana-next">Semana siguiente ›</button>
+    <div class="sheet-overlay" id="sheet-ruta" hidden>
+      <div class="sheet ancho ruta" role="dialog" aria-modal="true" aria-labelledby="ruta-titulo">
+        <div class="sheet-head"><div><span class="org-d-tipo">Cómo llegar</span><h3 id="ruta-titulo">—</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <div class="ruta-mapa" id="ruta-mapa"></div>
+          <div class="ruta-resumen" id="ruta-resumen"></div>
+          <ol class="ruta-pasos" id="ruta-pasos"></ol>
+          <div class="org-d-acciones"><a class="btn" id="ruta-google" target="_blank" rel="noopener">Abrir en Google Maps</a></div>
+        </div>
       </div>
-      <div class="agenda-semana-grid" id="agenda-semana-grid"></div>
     </div>
 
-    <div class="card card-compact">
-      <h2 class="view-title" style="font-size:15px;" id="agenda-dia-titulo">Actividades del día</h2>
-      <form id="form-agenda">
-        <div class="form-grid">
-          <div class="field full">
-            <label>¿Qué se hará ese día?</label>
-            <input type="text" id="agenda-actividad" placeholder="Ej. Jornada de atención social en La Ermita" required>
-          </div>
-          <div class="field">
-            <label>Prioridad</label>
-            <select id="agenda-prioridad">
-              <option value="media">Media</option>
-              <option value="alta">Alta</option>
-              <option value="baja">Baja</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Ubicación (opcional)</label>
-            <input type="text" id="agenda-ubicacion" placeholder="Ej. La Ermita, San Cristóbal">
-          </div>
+    <div class="sheet-overlay" id="sheet-agenda" hidden>
+      <div class="sheet ancho ag-sheet" role="dialog" aria-modal="true" aria-labelledby="ag-form-titulo">
+        <div class="sheet-head"><h3 id="ag-form-titulo">Nueva actividad</h3><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <form id="form-agenda" novalidate>
+            <div class="form-grid tres">
+              <div class="field full"><label for="ag-unidad">Dependencia que la realiza</label><select id="ag-unidad" required></select></div>
+              <div class="field"><label for="ag-fecha">Fecha</label><input type="date" id="ag-fecha" required></div>
+              <div class="field"><label for="ag-inicio">Hora de inicio</label><input type="time" id="ag-inicio" required></div>
+              <div class="field"><label for="ag-fin">Hora de fin (opcional)</label><input type="time" id="ag-fin"></div>
+              <div class="field full"><label for="ag-actividad">¿Qué se hará?</label><input type="text" id="ag-actividad" placeholder="Ej. Jornada de atención social en La Ermita" autocomplete="off"></div>
+              <div class="field"><label for="ag-tipo">Tipo de actividad</label><select id="ag-tipo"><option value="">—</option><option value="circunstancial">Circunstancial</option><option value="administrativa">Administrativa</option><option value="transformacion">Gran transformación</option></select></div>
+              <div class="field"><label for="ag-prioridad">Prioridad</label><select id="ag-prioridad"><option value="media">Media</option><option value="alta">Alta</option><option value="baja">Baja</option></select></div>
+              <div class="field"></div>
+              <div class="field" style="grid-column:span 2;"><label for="ag-contacto">Contacto en el sitio (opcional)</label><input type="text" id="ag-contacto" placeholder="Nombre de quien recibe" autocomplete="off"></div>
+              <div class="field"><label for="ag-contacto-tel">Teléfono del contacto</label><input type="tel" id="ag-contacto-tel" placeholder="0414-1234567" autocomplete="off"></div>
+              <div class="field full"><label for="ag-requer">Lo que requiere la actividad (opcional)</label><textarea id="ag-requer" rows="2" placeholder="Ej. sonido, sillas, seguridad, transporte, vestimenta…"></textarea></div>
+            </div>
+            <div class="ag-dia-aviso" id="ag-dia-aviso" role="status" hidden></div>
+            <div class="ag-dias-libres" id="ag-dias-libres" hidden></div>
+            <div class="sheet-sub">Dónde es</div>
+            <div class="form-grid">
+              <div class="field full"><label for="ag-ubicacion">Lugar (cómo se llama)</label><input type="text" id="ag-ubicacion" placeholder="Ej. Plaza Bolívar, La Ermita, San Cristóbal" autocomplete="off"></div>
+              <div class="field full ag-buscador">
+                <label for="ag-buscar-dir">Buscar la dirección en el mapa</label>
+                <input type="search" id="ag-buscar-dir" placeholder="Escribe al menos 3 letras…" autocomplete="off">
+                <div class="ag-resultados" id="ag-resultados"></div>
+              </div>
+            </div>
+            <div class="ag-mapa" id="ag-mapa" aria-label="Mapa para marcar el lugar"></div>
+            <div class="ag-mapa-pie">
+              <span id="ag-mapa-estado" class="ag-mapa-estado"></span>
+              <span class="ag-mapa-botones"><button type="button" class="btn small" id="ag-mapa-expandir">Agrandar mapa</button><button type="button" class="btn small" id="ag-mapa-quitar">Quitar punto</button></span>
+            </div>
+            <div class="ag-error" id="ag-error" role="alert"></div>
+            <div class="form-actions">
+              <button type="button" class="btn" data-sheet-cerrar>Cancelar</button>
+              <button type="submit" class="btn primary" id="ag-guardar">Agregar actividad</button>
+            </div>
+          </form>
         </div>
-        <div class="form-actions">
-          <button type="submit" class="btn primary">+ Agregar actividad</button>
-        </div>
-      </form>
-      <div class="agenda-dia-lista" id="agenda-dia-lista"></div>
+      </div>
     </div>
   </div>
 
-  <!-- AYUDAS SOCIALES -->
-  <div class="view" id="view-ayudas">
-    <h2 class="view-title">Ayudas sociales</h2>
-    <p class="view-sub">Control de ayudas por dependencia y fuente de financiamiento.</p>
-    <div class="ayudas-summary" id="ayudas-summary"></div>
-    <button type="button" class="btn registro-toggle" id="ayudas-registro-btn" onclick="toggleRegistro('ayudas-registro', 'ayudas-registro-btn', 'ayudas sociales')">Ver registro de ayudas sociales ▾</button>
-    <div class="card card-compact">
-      <h2 class="view-title" style="font-size:15px;">Registrar nueva ayuda social</h2>
-      <form id="form-ayuda">
-        <div class="form-grid">
-          <div class="field full">
-            <label>Descripción</label>
-            <input type="text" id="ay-descripcion" placeholder="Ej. Ayuda alimentaria - Sector La Ermita" required>
-          </div>
-          <div class="field">
-            <label>Dependencia</label>
-            <select id="ay-dependencia"></select>
-          </div>
-          <div class="field">
-            <label>Fuente de financiamiento</label>
-            <select id="ay-fuente">
-              <option value="propio">Presupuesto propio de la dependencia</option>
-              <option value="fundacion">Fundación de la Familia Tachirense</option>
-              <option value="finanzas">Dirección de Finanzas</option>
-              <option value="extraordinaria">Partida Extraordinaria</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Monto (USD)</label>
-            <input type="number" id="ay-monto" min="0" step="0.01" required>
-          </div>
-          <div class="field">
-            <label>Estado</label>
-            <select id="ay-estado">
-              <option value="pendiente">Pendiente</option>
-              <option value="aprobada">Aprobada</option>
-              <option value="ejecutada">Ejecutada</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn primary">Registrar ayuda</button>
-        </div>
-      </form>
+  <!-- ATENCIÓN CIUDADANA: peticiones + ayudas sociales + búsqueda por persona -->
+  <div class="view" id="view-ciudadano">
+    <div id="cc-hub">
+      <h2 class="view-title">Atención ciudadana</h2>
+      <div class="view-purpose"><div><b>Para qué sirve</b>Atender lo que pide cada ciudadano y llevar las ayudas que recibe, en un solo lugar.</div><div><b>Qué haces aquí</b>Elige un botón: registrar, buscar o revisar lo que ya está guardado.</div></div>
+      <div class="hub-sec">¿Qué quieres hacer?</div>
+      <div class="hub-grid">
+        <button type="button" class="hub-tile gold" data-cz-nuevo=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><b>Registrar ciudadano</b><small>Todos los datos de una persona</small></button>
+        <button type="button" class="hub-tile gold" id="pet-nueva-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg><b>Nueva petición</b><small>Lo que pide un ciudadano</small></button>
+        <button type="button" class="hub-tile gold" data-sheet-abrir="sheet-ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><b>Registrar ayuda</b><small>Qué recibió y de dónde sale</small></button>
+        <button type="button" class="hub-tile gold" data-abrir-persona><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><b>Buscar ciudadano</b><small>Por cédula o por nombre</small></button>
+      </div>
+      <div class="hub-sec">Lo que ya está guardado</div>
+      <div class="hub-grid tres">
+        <button type="button" class="hub-tile" data-cc-ir="peticiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><b>Peticiones</b><small>por atender</small><em class="hub-n" id="hub-pet">0</em></button>
+        <button type="button" class="hub-tile" data-cc-ir="ciudadanos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>Ciudadanos</b><small>registrados</small><em class="hub-n" id="hub-cz">0</em></button>
+        <button type="button" class="hub-tile" data-cc-ir="ayudas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><b>Ayudas sociales</b><small>pendientes</small><em class="hub-n" id="hub-ay">0</em></button>
+      </div>
     </div>
-    <div class="registro-panel" id="ayudas-registro" style="display:none;">
+
+    <div id="cc-listas" hidden>
+      <div class="cc-head">
+        <div class="cc-titulo"><button type="button" class="btn small" data-cc-volver>‹ Atención ciudadana</button><h2 class="view-title" id="cc-lista-titulo">—</h2></div>
+        <div class="cc-botones"><button type="button" class="btn" data-abrir-persona>Buscar ciudadano</button><span id="cc-lista-botones"></span></div>
+      </div>
+    <div class="org-pane" id="cc-pane-peticiones">
+      <div class="cc-tabs" id="ciudadano-summary"></div>
+      <div class="cc-barra">
+        <input type="search" id="pet-search" placeholder="Filtrar por nombre, cédula, asunto o número…" autocomplete="off">
+        <select id="pet-filter-organismo"><option value="">Todos los entes</option></select>
+        <details class="cc-mas">
+          <summary>Más filtros</summary>
+          <div class="cc-mas-body">
+            <select id="pet-filter-medio">
+              <option value="">Todos los medios</option>
+              <option value="Físico">Físico</option>
+              <option value="Digital">Digital</option>
+              <option value="Ambos">Ambos</option>
+            </select>
+            <select id="pet-filter-anio"><option value="">Todos los años</option></select>
+            <label class="filter-date-label">Desde <input type="date" id="pet-fecha-desde"></label>
+            <label class="filter-date-label">Hasta <input type="date" id="pet-fecha-hasta"></label>
+          </div>
+        </details>
+      </div>
+      <div class="card" style="padding:0;overflow-x:auto;margin-bottom:10px;">
+        <table>
+          <thead><tr><th>N° Seguimiento</th><th>Ciudadano</th><th>Asunto</th><th>Ente</th><th>Estado</th><th>Recibida</th></tr></thead>
+          <tbody id="peticiones-body"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="pet-pager"></div>
+      <details class="cc-nota">
+        <summary>Sobre el oficio con IA</summary>
+        <p>Cada petición puede generar un oficio dirigido al Dr. Freddy Bernal, redactado con IA a partir del caso. Funciona mientras ves este panel dentro de Claude.ai; fuera de ahí el sistema usa una plantilla básica editable.</p>
+      </details>
+    </div>
+
+    <div class="org-pane" id="cc-pane-ciudadanos" hidden>
+      <div class="card" style="padding:0;overflow-x:auto;margin-bottom:10px;">
+        <table>
+          <thead><tr><th>Cédula</th><th>Ciudadano</th><th>Teléfono</th><th>Municipio · sector</th><th>Registrado</th><th></th></tr></thead>
+          <tbody id="ciudadanos-body"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="cz-pager"></div>
+    </div>
+
+    <div class="org-pane" id="cc-pane-ayudas" hidden>
+      <div class="ayudas-summary" id="ayudas-summary"></div>
       <div class="archive-controls">
-        <input type="text" id="ayuda-search" placeholder="Buscar por descripción...">
+        <input type="text" id="ayuda-search" placeholder="Buscar por beneficiario, cédula o descripción…">
         <select id="ayuda-filter-dep"></select>
         <select id="ayuda-filter-fuente">
           <option value="">Todas las fuentes</option>
@@ -372,28 +451,81 @@
         <label class="filter-date-label">Desde <input type="date" id="ayuda-fecha-desde"></label>
         <label class="filter-date-label">Hasta <input type="date" id="ayuda-fecha-hasta"></label>
       </div>
-      <div class="card" style="padding:0;overflow-x:auto;margin-bottom:24px;">
+      <div class="card" style="padding:0;overflow-x:auto;margin-bottom:10px;">
         <table>
-          <thead><tr><th>Descripción</th><th>Dependencia</th><th>Fuente</th><th>Monto</th><th>Estado</th><th>Fecha y hora</th></tr></thead>
+          <thead><tr><th>Beneficiario</th><th>Descripción</th><th>Dependencia</th><th>Fuente</th><th>Monto</th><th>Estado</th><th>Fecha y hora</th></tr></thead>
           <tbody id="ayudas-body"></tbody>
         </table>
       </div>
+      <div class="pager" id="ayudas-pager"></div>
     </div>
-  </div>
 
-  <!-- CONTROL CIUDADANO -->
-  <div class="view" id="view-ciudadano">
-    <h2 class="view-title">Control ciudadano</h2>
-    <p class="view-sub">Peticiones y oficios ciudadanos recibidos — registro físico y digital, con seguimiento de respuesta.</p>
-    <div class="telegram-note">
-      Cada petición puede generar un oficio dirigido al Dr. Freddy Bernal, redactado y reorganizado con IA a partir del caso — incluso si el ciudadano lo describió de forma coloquial. Esto funciona mientras ves este panel dentro de Claude.ai; si abres el archivo guardado fuera de ahí, el sistema usa automáticamente una plantilla básica editable en su lugar, sin romperse.
     </div>
-    <div class="ayudas-summary" id="ciudadano-summary"></div>
-    <button type="button" class="btn registro-toggle" id="ciudadano-registro-btn" onclick="toggleRegistro('ciudadano-registro', 'ciudadano-registro-btn', 'peticiones ciudadanas')">Ver registro de peticiones ▾</button>
-    <div class="card card-compact">
-      <h2 class="view-title" style="font-size:15px;">Registrar petición ciudadana</h2>
-      <p class="guide-what" style="margin-bottom:12px;">Todos los datos del ciudadano son obligatorios — sin ellos completos no se puede registrar el caso.</p>
-      <form id="form-peticion">
+
+    <div class="sheet-overlay" id="sheet-persona" hidden>
+      <div class="sheet ancho per-sheet" role="dialog" aria-modal="true" aria-label="Buscar ciudadano">
+        <div class="sheet-head"><div><span class="org-d-tipo">Atención ciudadana</span><h3>Buscar ciudadano</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="per-busca"><input type="search" id="cc-buscar-persona" placeholder="Escribe la cédula o el nombre (ej. 12345678 o María Pérez)" autocomplete="off" aria-label="Buscar ciudadano por cédula o nombre"></div>
+        <div class="per-resultados" id="cc-persona-res"></div>
+      </div>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-ciudadano" hidden>
+      <div class="sheet ancho cz-sheet" role="dialog" aria-modal="true" aria-labelledby="cz-titulo">
+        <div class="sheet-head"><div><span class="org-d-tipo">Registro de personas</span><h3 id="cz-titulo">Registrar ciudadano</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <form id="form-ciudadano" novalidate>
+          <div class="cz-form">
+            <section class="cz-bloque">
+              <h4><i>1</i> Datos personales</h4>
+              <div class="form-grid cuatro">
+                <div class="field"><label for="cz-ced">Cédula de identidad <span class="req">*</span></label><div class="cz-ced"><select id="cz-nac" aria-label="Nacionalidad"><option value="V">V</option><option value="E">E</option></select><input type="text" id="cz-ced" inputmode="numeric" placeholder="12345678" maxlength="12" autocomplete="off"></div></div>
+                <div class="field"><label for="cz-nombres">Nombres <span class="req">*</span></label><input type="text" id="cz-nombres" autocomplete="off"></div>
+                <div class="field"><label for="cz-apellidos">Apellidos <span class="req">*</span></label><input type="text" id="cz-apellidos" autocomplete="off"></div>
+                <div class="field"><label for="cz-fnac">Fecha de nacimiento <span class="req">*</span></label><input type="date" id="cz-fnac"></div>
+                <div class="field"><label for="cz-lnac">Lugar de nacimiento</label><input type="text" id="cz-lnac" placeholder="Ciudad, estado o país" autocomplete="off"></div>
+                <div class="field"><label for="cz-sexo">Sexo</label><select id="cz-sexo"><option value="">—</option><option value="F">Femenino</option><option value="M">Masculino</option></select></div>
+                <div class="field"><label for="cz-civil">Estado civil</label><select id="cz-civil"><option value="">—</option><option>Soltero(a)</option><option>Casado(a)</option><option>Concubinato</option><option>Divorciado(a)</option><option>Viudo(a)</option></select></div>
+                <div class="field"><label for="cz-ocupacion">Profesión u ocupación</label><input type="text" id="cz-ocupacion" autocomplete="off"></div>
+              </div>
+            </section>
+            <section class="cz-bloque">
+              <h4><i>2</i> Contacto</h4>
+              <div class="form-grid cuatro">
+                <div class="field" style="grid-column:span 2;"><label for="cz-correo">Correo electrónico</label><input type="email" id="cz-correo" placeholder="nombre@correo.com" autocomplete="off"></div>
+                <div class="field"><label for="cz-tel">Teléfono</label><input type="tel" id="cz-tel" placeholder="0414-1234567" autocomplete="off"></div>
+                <div class="field"><label for="cz-tel2">Teléfono alterno</label><input type="tel" id="cz-tel2" autocomplete="off"></div>
+              </div>
+            </section>
+            <section class="cz-bloque">
+              <h4><i>3</i> Dónde vive</h4>
+              <div class="form-grid cuatro">
+                <div class="field"><label for="cz-estado">Estado <span class="req">*</span></label><select id="cz-estado"></select></div>
+                <div class="field"><label for="cz-municipio-sel">Municipio</label><select id="cz-municipio-sel"></select><input type="text" id="cz-municipio" placeholder="Escribe el municipio" autocomplete="off" hidden></div>
+                <div class="field"><label for="cz-parroquia-sel">Parroquia</label><select id="cz-parroquia-sel"></select><input type="text" id="cz-parroquia" placeholder="Escribe la parroquia" autocomplete="off" hidden></div>
+                <div class="field"><label for="cz-sector-sel">Sector o comunidad</label><select id="cz-sector-sel"></select><input type="text" id="cz-sector" placeholder="Escribe el sector o comunidad" autocomplete="off" hidden></div>
+                <div class="field" style="grid-column:span 2;"><label for="cz-direccion">Dirección completa <span class="req">*</span></label><input type="text" id="cz-direccion" placeholder="Calle, casa o edificio, número" autocomplete="off"></div>
+                <div class="field" style="grid-column:span 2;"><label for="cz-referencia">Punto de referencia</label><input type="text" id="cz-referencia" placeholder="Ej. frente a la plaza" autocomplete="off"></div>
+              </div>
+            </section>
+            <section class="cz-bloque">
+              <h4><i>4</i> Observaciones</h4>
+              <div class="field"><textarea id="cz-obs" rows="2" placeholder="Algo importante que se deba saber de esta persona (opcional)"></textarea></div>
+            </section>
+          </div>
+          <div class="cz-pie">
+            <span class="ag-error" id="cz-error" role="alert"></span>
+            <div class="cz-botones"><button type="button" class="btn" data-sheet-cerrar>Cancelar</button><button type="submit" class="btn primary" id="cz-guardar">Guardar ciudadano</button></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="sheet-overlay" id="pet-form-card" hidden>
+      <div class="sheet ancho" role="dialog" aria-modal="true" aria-label="Registrar petición ciudadana">
+        <div class="sheet-head"><h3>Registrar petición ciudadana</h3><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <p class="sheet-ayuda">Todos los datos del ciudadano son obligatorios, salvo el sector.</p>
+          <form id="form-peticion">
         <div class="form-grid">
           <div class="field">
             <label>Nombres</label>
@@ -444,32 +576,65 @@
           <button type="submit" class="btn primary">Registrar petición</button>
         </div>
       </form>
-    </div>
-    <div class="registro-panel" id="ciudadano-registro" style="display:none;">
-      <div class="archive-controls">
-        <input type="text" id="pet-search" placeholder="Buscar por nombre, asunto o número...">
-        <select id="pet-filter-estado">
-          <option value="">Todos los estados</option>
-          <option value="recibida">Recibida</option>
-          <option value="en_atencion">En atención</option>
-          <option value="respondida">Respondida</option>
-          <option value="archivada">Archivada</option>
-        </select>
-        <select id="pet-filter-medio">
-          <option value="">Todos los medios</option>
-          <option value="Físico">Físico</option>
-          <option value="Digital">Digital</option>
-          <option value="Ambos">Ambos</option>
-        </select>
-        <select id="pet-filter-anio"><option value="">Todos los años</option></select>
-        <label class="filter-date-label">Desde <input type="date" id="pet-fecha-desde"></label>
-        <label class="filter-date-label">Hasta <input type="date" id="pet-fecha-hasta"></label>
+        </div>
       </div>
-      <div class="card" style="padding:0;overflow-x:auto;margin-bottom:24px;">
-        <table>
-          <thead><tr><th>N° Seguimiento</th><th>Ciudadano</th><th>Asunto</th><th>Medio</th><th>Estado</th><th>Fecha y hora</th></tr></thead>
-          <tbody id="peticiones-body"></tbody>
-        </table>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-ayuda" hidden>
+      <div class="sheet ancho" role="dialog" aria-modal="true" aria-label="Registrar ayuda social">
+        <div class="sheet-head"><h3>Registrar ayuda social</h3><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <form id="form-ayuda">
+            <div class="sheet-sub" style="margin-top:0;border-top:none;padding-top:0;">1. ¿Quién la recibe?</div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Cédula del beneficiario</label>
+                <input type="text" id="ay-cedula" placeholder="V-12345678" required autocomplete="off">
+              </div>
+              <div class="field">
+                <label>Nombres y apellidos</label>
+                <input type="text" id="ay-beneficiario" required autocomplete="off">
+              </div>
+              <div class="field full"><div class="ay-hint" id="ay-hint" aria-live="polite"></div></div>
+            </div>
+            <div class="sheet-sub">2. ¿Qué se le entrega?</div>
+            <div class="form-grid">
+              <div class="field full">
+                <label>Descripción</label>
+                <input type="text" id="ay-descripcion" placeholder="Ej. Ayuda alimentaria - Sector La Ermita" required>
+              </div>
+              <div class="field">
+                <label>Dependencia o ente que la entrega</label>
+                <select id="ay-dependencia"></select>
+              </div>
+              <div class="field">
+                <label>Fuente de financiamiento</label>
+                <select id="ay-fuente">
+                  <option value="propio">Presupuesto propio de la dependencia</option>
+                  <option value="fundacion">Fundación de la Familia Tachirense</option>
+                  <option value="finanzas">Dirección de Finanzas</option>
+                  <option value="extraordinaria">Partida Extraordinaria</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Monto (USD)</label>
+                <input type="number" id="ay-monto" min="0" step="0.01" required>
+              </div>
+              <div class="field">
+                <label>Estado</label>
+                <select id="ay-estado">
+                  <option value="pendiente">Pendiente</option>
+                  <option value="aprobada">Aprobada</option>
+                  <option value="ejecutada">Ejecutada</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn" data-sheet-cerrar>Cancelar</button>
+              <button type="submit" class="btn primary">Registrar ayuda</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -477,33 +642,95 @@
   <!-- BANDEJA DEL GOBERNADOR -->
   <div class="view" id="view-bandeja">
     <h2 class="view-title">Bandeja del Gobernador</h2>
-    <p class="view-sub">Documentos que requieren su firma o decisión, ordenados por prioridad y vencimiento.</p>
-    <div class="telegram-note">¿No encuentras un documento que acabas de registrar? Todavía no llega aquí solo — hay que avanzarlo primero desde "Archivo" o el "Tablero" (Recibido → En Revisión → En Despacho).</div>
+    <div class="bj-guia" aria-label="Cómo se usa"><div><i>1</i><span>Lee el documento</span></div><div><i>2</i><span>Elige <b>Aprobar</b>, <b>Rechazar</b> o <b>Derivar</b></span></div><div><i>3</i><span>Pasa a «Ya decididos»</span></div></div>
+    <div class="bj-dia-barra">
+      <button type="button" class="btn small" id="bj-prev" aria-label="Día anterior">‹</button>
+      <div class="bj-fecha" id="bj-fecha-txt"></div>
+      <button type="button" class="btn small" id="bj-next" aria-label="Día siguiente">›</button>
+      <button type="button" class="btn" id="bj-cal-btn">📅 Calendario</button>
+      <button type="button" class="btn ghost" id="bj-hoy">Volver a hoy</button>
+    </div>
+    <div class="bj-aviso" id="bj-aviso" hidden></div>
+    <div class="bj-barra">
+      <input type="search" id="bandeja-search" placeholder="Buscar en este día por asunto, remitente o número…" autocomplete="off">
+      <select id="bandeja-prio"><option value="">Todas las prioridades</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select>
+      <span class="bj-cuenta" id="bandeja-cuenta"></span>
+    </div>
     <div class="inbox-list" id="inbox-list"></div>
+    <div class="pager" id="bandeja-pager"></div>
+
+    <div class="sheet-overlay" id="sheet-bj-cal" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Calendario de la Bandeja">
+        <div class="sheet-head"><h3>Elige el día</h3><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <div class="agenda-cal-header"><button type="button" class="btn small" id="bj-mes-prev">‹ Anterior</button><h3 id="bj-mes-label" style="margin:0;font-size:15px;text-transform:capitalize;">—</h3><button type="button" class="btn small" id="bj-mes-next">Siguiente ›</button></div>
+          <div class="agenda-cal-dow"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+          <div class="bj-cal-grid" id="bj-cal-grid"></div>
+          <p class="bj-leyenda"><span class="bj-pill pend">2</span> por decidir &nbsp; <span class="bj-pill dec">3</span> ya decididos</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- TABLERO KANBAN -->
   <div class="view" id="view-kanban">
     <h2 class="view-title">Tablero de seguimiento</h2>
-    <p class="view-sub">Estado de cada documento en el flujo de trabajo. Cambia el estado desde el selector de cada tarjeta.</p>
-    <div class="kanban" id="kanban-board"></div>
+    <div class="view-purpose"><div><b>Para qué sirve</b>Ver en qué etapa va cada documento y qué está atrasado, sin que se sature la pantalla.</div><div><b>Qué haces aquí</b>Toca una etapa para ver sus documentos, o escribe en el buscador para encontrar uno en cualquier etapa. Las decisiones se toman en la Bandeja del Gobernador.</div></div>
+    <div class="kb-barra">
+      <input type="search" id="kb-search" placeholder="Buscar por asunto, remitente o número…" autocomplete="off">
+      <select id="kb-prio"><option value="">Todas las prioridades</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select>
+      <label class="kb-check"><input type="checkbox" id="kb-vencidos"> Solo vencidos</label>
+      <span class="bj-cuenta" id="kb-cuenta"></span>
+    </div>
+    <div class="kb-etapas" id="kb-etapas" role="group" aria-label="Etapas del documento"></div>
+    <div class="kb-lista-caja" id="kanban-board"></div>
   </div>
 
-  <!-- NUEVA ENTRADA -->
+  <!-- REGISTRAR DOCUMENTO -->
   <div class="view" id="view-nuevo">
-    <h2 class="view-title">Registrar documento</h2>
-    <p class="view-sub">Puntos de cuenta, oficios, memorandos, gacetas, resoluciones, decretos, informes, solicitudes, contratos y convenios — todo lo que requiera revisión o firma del Despacho.</p>
-    <div class="telegram-note">Al registrarlo, el documento entra con estado "Recibido" — <strong>todavía no aparece en la Bandeja del Gobernador.</strong> Para que llegue ahí, ve a "Archivo" o al "Tablero" y avánzalo (Recibido → En Revisión → En Despacho).</div>
-    <div class="card">
-      <form id="form-nuevo">
-        <div class="form-grid">
-          <div class="field">
-            <label>Remitente / Ente emisor</label>
-            <input type="text" id="f-remitente" placeholder="Secretaría, dirección, instituto, fundación o empresa del Estado" required>
-          </div>
-          <div class="field">
-            <label>Tipo de documento</label>
-            <select id="f-tipo">
+    <h2 class="view-title">Correspondencia</h2>
+    <div class="view-purpose"><div><b>Para qué sirve</b>Dar entrada a cualquier documento que llegue al Despacho (oficio, punto de cuenta, decreto, contrato…).</div><div><b>Qué haces aquí</b>Toca «Registrar documento», llena los datos y guarda. El sistema le asigna un número de seguimiento.</div></div>
+    <div class="hub-sec">Registrar</div>
+    <button type="button" class="hub-tile hero gold" data-sheet-abrir="sheet-documento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span class="hero-txt"><b>Registrar documento</b><small>Oficio, punto de cuenta, decreto, contrato… con su número de seguimiento</small></span><span class="hero-cta">Registrar ›</span></button>
+    <div class="hub-sec">Seguimiento</div>
+    <div class="hub-grid tres">
+      <button type="button" class="hub-tile" data-ir-vista="bandeja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><b>Bandeja del Gobernador</b><small>por decidir</small><em class="hub-n" id="hub-bandeja">0</em></button>
+      <button type="button" class="hub-tile" data-ir-vista="kanban"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><b>Tablero</b><small>en proceso</small><em class="hub-n" id="hub-proceso">0</em></button>
+      <button type="button" class="hub-tile" data-ir-vista="archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><b>Archivo</b><small>documentos guardados</small><em class="hub-n" id="hub-archivo">0</em></button>
+    </div>
+    <div class="hub-sec">Documentos registrados por día</div>
+    <div class="bj-dia-barra">
+      <button type="button" class="btn small" id="rg-prev" aria-label="Día anterior">‹</button>
+      <div class="bj-fecha" id="rg-fecha-txt"></div>
+      <button type="button" class="btn small" id="rg-next" aria-label="Día siguiente">›</button>
+      <button type="button" class="btn" id="rg-cal-btn">📅 Calendario</button>
+      <button type="button" class="btn ghost" id="rg-hoy">Volver a hoy</button>
+      <span class="bj-cuenta" id="rg-cuenta"></span>
+    </div>
+    <div class="reg-lista" id="reg-recientes"></div>
+
+    <div class="sheet-overlay" id="sheet-reg-cal" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Calendario de documentos registrados">
+        <div class="sheet-head"><h3>Elige el día</h3><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <div class="agenda-cal-header"><button type="button" class="btn small" id="rg-mes-prev">‹ Anterior</button><h3 id="rg-mes-label" style="margin:0;font-size:15px;text-transform:capitalize;">—</h3><button type="button" class="btn small" id="rg-mes-next">Siguiente ›</button></div>
+          <div class="agenda-cal-dow"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+          <div class="bj-cal-grid" id="rg-cal-grid"></div>
+          <p class="bj-leyenda"><span class="bj-pill reg">2</span> documentos registrados ese día</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-documento" hidden>
+      <div class="sheet ancho cz-sheet" role="dialog" aria-modal="true" aria-labelledby="doc-titulo">
+        <div class="sheet-head"><div><span class="org-d-tipo">Correspondencia</span><h3 id="doc-titulo">Registrar documento</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <form id="form-nuevo" novalidate>
+          <div class="cz-form">
+            <section class="cz-bloque">
+              <h4><i>1</i> ¿Quién lo envía?</h4>
+              <div class="form-grid">
+                <div class="field"><label for="f-remitente">Remitente / ente emisor <span class="req">*</span></label><input type="text" id="f-remitente" list="f-entes" placeholder="Escribe o elige: secretaría, dirección, instituto…" autocomplete="off"><datalist id="f-entes"></datalist></div>
+                <div class="field"><label for="f-tipo">Tipo de documento</label><select id="f-tipo">
               <option>Punto de Cuenta</option>
               <option>Oficio</option>
               <option>Memorando</option>
@@ -515,65 +742,81 @@
               <option>Solicitud</option>
               <option>Contrato</option>
               <option>Convenio</option>
-            </select>
+            </select></div>
+              </div>
+            </section>
+            <section class="cz-bloque">
+              <h4><i>2</i> ¿De qué trata?</h4>
+              <div class="form-grid">
+                <div class="field full"><label for="f-asunto">Asunto <span class="req">*</span></label><input type="text" id="f-asunto" placeholder="Descripción breve del contenido" autocomplete="off"></div>
+                <div class="field"><label for="f-dependencia">Dependencia relacionada (opcional)</label><select id="f-dependencia"></select></div>
+                <div class="field"><label for="f-notas">Notas internas (opcional)</label><input type="text" id="f-notas" placeholder="Contexto adicional" autocomplete="off"></div>
+              </div>
+            </section>
+            <section class="cz-bloque">
+              <h4><i>3</i> Seguimiento</h4>
+              <div class="form-grid">
+                <div class="field"><label for="f-prioridad">Prioridad</label><select id="f-prioridad"><option value="media">Media</option><option value="alta">Alta</option><option value="baja">Baja</option></select></div>
+                <div class="field"><label for="f-vencimiento">Fecha límite de respuesta (opcional)</label><input type="date" id="f-vencimiento"></div>
+              </div>
+            </section>
           </div>
-          <div class="field full">
-            <label>Asunto</label>
-            <input type="text" id="f-asunto" placeholder="Descripción breve del contenido" required>
+          <div class="cz-pie">
+            <span class="ag-error" id="f-error" role="alert"></span>
+            <div class="cz-botones"><button type="button" class="btn" data-sheet-cerrar>Cancelar</button><button type="submit" class="btn primary">Registrar documento</button></div>
           </div>
-          <div class="field">
-            <label>Dependencia relacionada (opcional)</label>
-            <select id="f-dependencia"></select>
-          </div>
-          <div class="field">
-            <label>Prioridad</label>
-            <select id="f-prioridad">
-              <option value="media">Media</option>
-              <option value="alta">Alta</option>
-              <option value="baja">Baja</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Fecha límite de respuesta (opcional)</label>
-            <input type="date" id="f-vencimiento">
-          </div>
-          <div class="field">
-            <label>Notas internas (opcional)</label>
-            <input type="text" id="f-notas" placeholder="Contexto adicional">
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn" id="btn-limpiar">Limpiar</button>
-          <button type="submit" class="btn primary">Registrar documento</button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- ARCHIVO -->
   <div class="view" id="view-archivo">
-    <h2 class="view-title">Archivo institucional</h2>
-    <p class="view-sub">Historial completo, buscable por número de seguimiento, remitente o asunto.</p>
-    <div class="archive-controls">
-      <input type="text" id="arch-search" placeholder="Buscar por asunto, remitente o número...">
-      <select id="arch-estado">
-        <option value="">Todos los estados</option>
-        <option value="recibido">Recibido</option>
-        <option value="en_revision">En revisión</option>
-        <option value="en_despacho">En Despacho</option>
-        <option value="decidido">Decidido (todo)</option>
-        <option value="aprobado">Aprobado por el Gobernador</option>
-        <option value="rechazado">Rechazado por el Gobernador</option>
-        <option value="archivado">Archivado</option>
-      </select>
+    <div class="ag-top">
+      <h2 class="view-title">Archivo institucional</h2>
+      <div class="ag-controles">
+        <div class="ag-nav">
+          <button type="button" class="btn small" id="ar-prev" aria-label="Mes anterior">‹</button>
+          <button type="button" class="btn small" id="ar-hoy">Hoy</button>
+          <button type="button" class="btn small" id="ar-next" aria-label="Mes siguiente">›</button>
+        </div>
+        <h3 class="ag-label" id="ar-label">—</h3>
+        <span class="ar-total" id="ar-total"></span>
+      </div>
+      <div class="ag-acciones"><button type="button" class="btn primary" id="ar-buscar-btn">Buscar documentos</button></div>
     </div>
-    <div class="card" style="padding:0; overflow-x:auto;">
-      <table>
-        <thead>
-          <tr><th>N° Seguimiento</th><th>Asunto</th><th>Remitente</th><th>Estado</th><th>Recibido</th></tr>
-        </thead>
-        <tbody id="archive-body"></tbody>
-      </table>
+    <div class="view-purpose"><div><b>Para qué sirve</b>Encontrar cualquier documento que haya pasado por el Despacho.</div><div><b>Qué haces aquí</b>Toca un día para ver lo que llegó o se archivó ese día. O usa «Buscar documentos» para filtrar por asunto, ente o fecha.</div></div>
+    <div class="ag-wrap">
+      <div id="ar-vista">
+        <div class="ag-dow"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+        <div class="ag-mes-grid" id="ar-mes-grid"></div>
+      </div>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-arch-dia" hidden>
+      <div class="sheet ancho ag-sheet" role="dialog" aria-modal="true" aria-labelledby="arch-dia-titulo">
+        <div class="sheet-head"><div><span class="org-d-tipo">Archivo del día</span><h3 id="arch-dia-titulo">—</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body" id="arch-dia-cuerpo"></div>
+      </div>
+    </div>
+
+    <div class="sheet-overlay" id="sheet-arch-buscar" hidden>
+      <div class="sheet ancho ag-sheet" role="dialog" aria-modal="true" aria-label="Buscar documentos">
+        <div class="sheet-head"><div><span class="org-d-tipo">Archivo</span><h3>Buscar documentos</h3></div><button type="button" class="btn-icono" data-sheet-cerrar aria-label="Cerrar">×</button></div>
+        <div class="sheet-body">
+          <div class="form-grid tres">
+            <div class="field" style="grid-column:span 2;"><label for="arch-search">Palabras (asunto, remitente o número)</label><input type="search" id="arch-search" autocomplete="off" placeholder="Ej. maquinaria, DES-2026-0001…"></div>
+            <div class="field"><label for="arch-ente">Ente, fundación o dirección</label><input type="text" id="arch-ente" list="arch-entes" autocomplete="off" placeholder="Escribe o elige"><datalist id="arch-entes"></datalist></div>
+            <div class="field"><label for="arch-estado">Estado</label><select id="arch-estado"><option value="">Todos los estados</option><option value="recibido">Recibido</option><option value="en_revision">En revisión</option><option value="en_despacho">En Despacho</option><option value="decidido">Decidido (todo)</option><option value="aprobado">Aprobado por el Gobernador</option><option value="rechazado">Rechazado por el Gobernador</option><option value="archivado">Archivado</option></select></div>
+            <div class="field"><label for="arch-tipo">Tipo de documento</label><select id="arch-tipo"><option value="">Todos los tipos</option></select></div>
+            <div class="field"><label for="arch-desde">Desde</label><input type="date" id="arch-desde"></div>
+            <div class="field"><label for="arch-hasta">Hasta</label><input type="date" id="arch-hasta"></div>
+          </div>
+          <div class="form-actions" style="margin-top:8px;"><button type="button" class="btn small" id="arch-limpiar">Limpiar filtros</button></div>
+          <div class="ar-resultados" id="arch-resultados"></div>
+          <div class="pager" id="arch-pager"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -613,6 +856,7 @@
   </div>
 </div>
 
-<script src="js/app.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="js/app.js?v=20261125ax"></script>
 </body>
 </html>

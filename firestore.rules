@@ -1,13 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Solo una sesión real de Firebase Authentication (correo/contraseña
-    // verificado por Google) puede leer o escribir los datos del Despacho.
-    // Antes esto estaba abierto a cualquiera ("allow read, write: if true"),
-    // y el login en pantalla era solo una cortina visual que no protegía
-    // nada por detrás. Ahora la protección real está aquí.
+
+    // El Despacho es la cuenta despacho@1.com (la misma con la que se entra al sistema).
+    function esDespacho() {
+      return request.auth != null && request.auth.token.email == 'despacho@1.com';
+    }
+    // Dependencia a la que el Despacho le dio acceso (lista "usuarios": correo -> dependencia).
+    function esUsuarioActivo() {
+      return request.auth != null && exists(/databases/$(database)/documents/usuarios/$(request.auth.token.email));
+    }
+    function unidadDelUsuario() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.token.email)).data.unidadId;
+    }
+    // Un día que el Despacho cerró (ej. por un evento del Gobernador) no admite actividades de las dependencias.
+    function diaAbierto(f) {
+      return !exists(/databases/$(database)/documents/bloqueos/$(f));
+    }
+    // La decisión de asistencia del Gobernador solo la toma el Despacho.
+    function camposDecision() {
+      return ['asistencia', 'asistenciaNota', 'asistenciaFecha', 'asistenciaRef', 'asistenciaPor'];
+    }
+
+    // Todo el sistema (documentos, ciudadanos, ayudas, presupuesto...) es solo del Despacho.
     match /despacho/{doc} {
-      allow read, write: if request.auth != null;
+      allow read, write: if esDespacho();
+    }
+
+    // Quién tiene acceso y a qué dependencia. Solo el Despacho lo administra;
+    // cada usuario puede leer únicamente su propia ficha.
+    match /usuarios/{email} {
+      allow read: if esDespacho() || (request.auth != null && request.auth.token.email == email);
+      allow write: if esDespacho();
+    }
+
+    // Días cerrados: los ve el Despacho y toda dependencia con acceso; solo el Despacho los cambia.
+    match /bloqueos/{dia} {
+      allow read: if esDespacho() || esUsuarioActivo();
+      allow write: if esDespacho();
+    }
+
+    // Agenda: una actividad por documento. El Despacho ve y maneja todas; cada dependencia solo ve y carga las suyas,
+    // no en días cerrados, y sin poder tocar la decisión de asistencia del Gobernador.
+    match /agenda/{id} {
+      allow read: if esDespacho() || (request.auth != null && resource.data.unidadId == unidadDelUsuario());
+      allow create: if esDespacho() || (request.auth != null
+        && request.resource.data.unidadId == unidadDelUsuario()
+        && diaAbierto(request.resource.data.fecha)
+        && !request.resource.data.keys().hasAny(camposDecision()));
+      allow update: if esDespacho() || (request.auth != null
+        && resource.data.unidadId == unidadDelUsuario()
+        && request.resource.data.unidadId == unidadDelUsuario()
+        && (request.resource.data.fecha == resource.data.fecha || diaAbierto(request.resource.data.fecha))
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(camposDecision()));
+      allow delete: if esDespacho() || (request.auth != null && resource.data.unidadId == unidadDelUsuario());
     }
   }
 }
