@@ -49,17 +49,19 @@
     <div class="sidebar-nav">
       <div class="nav-group">Panorama</div>
       <button class="navitem active" data-view="resumen"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Resumen</span><span class="count" id="count-resumen">0</span></button>
-      <button class="navitem" data-view="estadisticas"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span>Estadísticas</span></button>
+      <div class="nav-group" id="nav-group-agenda">Agenda</div>
+      <button class="navitem" data-view="agenda"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda del Gobernante</span></button>
+      <div class="nav-group">Organigrama</div>
       <button class="navitem" data-view="organigrama"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5M12 12v5"/></svg><span>Organigrama</span></button>
+      <div class="nav-group">Ciudadanos</div>
+      <button class="navitem" data-view="ciudadano"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Atención ciudadana</span><span class="count" id="count-ciudadano">0</span></button>
       <div class="nav-group">Documentos</div>
       <button class="navitem" data-view="nuevo"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>Correspondencia</span><span class="count" id="count-corr">0</span></button>
       <button class="navitem nav-oculto" tabindex="-1" aria-hidden="true" data-view="bandeja"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Bandeja del Gobernador</span><span class="count" id="count-bandeja">0</span></button>
       <button class="navitem nav-oculto" tabindex="-1" aria-hidden="true" data-view="kanban"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Tablero</span></button>
       <button class="navitem nav-oculto" tabindex="-1" aria-hidden="true" data-view="archivo"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>Archivo</span></button>
-      <div class="nav-group">Ciudadanos</div>
-      <button class="navitem" data-view="ciudadano"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Atención ciudadana</span><span class="count" id="count-ciudadano">0</span></button>
-      <div class="nav-group">Agenda</div>
-      <button class="navitem" data-view="agenda"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda general</span></button>
+      <div class="nav-group">Estadísticas</div>
+      <button class="navitem" data-view="estadisticas"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span>Estadísticas</span></button>
       </div>
     <div class="usuario-unidad" id="usuario-unidad" hidden><span>Usuario de</span><b id="usuario-unidad-nombre"></b></div>
     <div class="sync-estado" id="sync-estado"></div>
@@ -238,7 +240,7 @@
   <!-- AGENDA GENERAL -->
   <div class="view" id="view-agenda">
     <div class="ag-top">
-      <h2 class="view-title">Agenda general</h2>
+      <h2 class="view-title">Agenda del Gobernante</h2>
       <div class="ag-controles">
         <div class="ag-seg" role="tablist" aria-label="Vista de la agenda">
           <button type="button" role="tab" data-ag-vista="mes" class="on">Mes</button>

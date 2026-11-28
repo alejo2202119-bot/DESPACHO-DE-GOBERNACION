@@ -1110,7 +1110,7 @@
   .usuario-unidad b{display:block;font-size:14px;color:var(--gold);line-height:1.25;}
   .modo-unidad .usuario-unidad:not([hidden]){display:block;}
   .modo-unidad .sync-estado{margin-top:0;}
-  .modo-unidad .navitem:not([data-view="agenda"]),.modo-unidad .nav-group:not(:last-of-type),.modo-unidad .sidebar-tools .btn:not(.sidebar-logout),.modo-unidad #agenda-unidad{display:none !important;}
+  .modo-unidad .navitem:not([data-view="agenda"]),.modo-unidad .nav-group:not(#nav-group-agenda),.modo-unidad .sidebar-tools .btn:not(.sidebar-logout),.modo-unidad #agenda-unidad{display:none !important;}
   .modo-unidad .sidebar-tools{grid-template-columns:1fr;}
   .ficha-usuarios{background:var(--surface-alt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
   .usr-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line-soft);}
