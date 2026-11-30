@@ -508,25 +508,18 @@
     .login-overlay::after{bottom:-75px;right:-150px;}
   }
   .login-stack{position:relative;z-index:1;width:100%;max-width:340px;margin:auto;}
-  .login-badge{
-    display:flex;align-items:center;gap:9px;width:fit-content;max-width:100%;
-    margin:0 auto 18px;padding:6px 16px 6px 7px;border-radius:99px;
-    background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  }
-  .login-badge img{height:24px;width:24px;border-radius:50%;object-fit:cover;flex-shrink:0;}
-  .login-badge span{font-size:11px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .login-card{
-    position:relative;text-align:center;
-    background:rgba(255,255,255,0.93);
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    border:1px solid rgba(255,255,255,0.6);
-    border-radius:22px;
-    padding:28px 26px 22px;
+    position:relative;text-align:center;overflow:visible;
+    background:rgba(222,227,236,0.75);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.55);
+    border-radius:20px;
+    padding:52px 24px 20px;
     box-shadow:0 30px 70px rgba(2,10,30,0.45), 0 12px 28px rgba(2,10,30,0.18);
   }
   .login-escudo{
-    display:block;margin:0 auto 14px;height:76px;width:76px;object-fit:cover;object-position:50% 38%;
+    display:block;position:absolute;top:-46px;left:50%;transform:translateX(-50%);margin:0 0 14px;
+    height:92px;width:92px;object-fit:cover;object-position:50% 38%;
     border-radius:50%;border:3px solid #fff;box-shadow:0 6px 18px rgba(11,44,104,0.28);
   }
   .login-stripe{
@@ -589,9 +582,8 @@
   .login-foot{margin:18px 0 0;text-align:center;font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:.01em;text-shadow:0 1px 3px rgba(0,0,0,0.85), 0 0 10px rgba(0,0,0,0.5);}
 
   @media (max-height:760px){
-    .login-badge{margin-bottom:14px;}
-    .login-card{padding:22px 22px 18px;}
-    .login-escudo{height:62px;width:62px;margin-bottom:10px;}
+    .login-card{padding:38px 22px 18px;}
+    .login-escudo{height:62px;width:62px;top:-31px;}
     .login-marca{font-size:15px;}
     .login-card h2{margin-bottom:14px;}
     .login-card .field{margin-bottom:10px;}
@@ -599,10 +591,8 @@
   }
   @media (max-height:620px){
     .login-stack{max-width:320px;}
-    .login-badge{margin-bottom:10px;padding:4px 12px 4px 5px;}
-    .login-badge img{height:20px;width:20px;}
-    .login-card{padding:16px 18px 14px;}
-    .login-escudo{height:46px;width:46px;margin-bottom:6px;border-width:2px;}
+    .login-card{padding:29px 18px 14px;}
+    .login-escudo{height:46px;width:46px;top:-23px;border-width:2px;}
     .login-stripe{margin-bottom:10px;}
     .login-marca{font-size:14px;margin-bottom:2px;}
     .login-card h2{font-size:12.5px;margin-bottom:10px;}
